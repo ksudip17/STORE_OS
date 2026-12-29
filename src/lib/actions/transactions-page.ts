@@ -81,6 +81,7 @@ export async function getAnalyticsData() {
         .from('transactions')
         .select('*')
         .in('customer_id', customerIds)
+        .eq('is_opening', false)
         .order('date', { ascending: true })
     : { data: [], error: null }
 
