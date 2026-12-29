@@ -59,17 +59,17 @@ export default function CustomerPanel({
   }
 
   return (
-    <div className="flex flex-col h-full bg-white border-l border-slate-200">
+    <div className="flex flex-col h-full bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800">
       {/* Panel header */}
-      <div className="flex items-center justify-between px-4 py-4 border-b border-slate-200">
+      <div className="flex items-center justify-between px-4 py-4 border-b border-slate-200 dark:border-slate-800">
   <div className="flex items-center gap-3">
-    <div className="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center">
-      <span className="text-sm font-semibold text-blue-600">
+    <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center">
+      <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">
         {getInitials(customer.name)}
       </span>
     </div>
     <div>
-      <p className="text-sm font-semibold text-slate-900">
+      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
         {customer.name}
       </p>
       <p className="text-xs text-slate-400">Customer details</p>
@@ -82,7 +82,7 @@ export default function CustomerPanel({
     <DeleteCustomerDialog customer={customer} storeId={storeId} onDeleted={onClose} />
     <button
       onClick={onClose}
-      className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+      className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
     >
       <X className="w-4 h-4 text-slate-400" />
     </button>
@@ -94,13 +94,13 @@ export default function CustomerPanel({
         {/* Contact info */}
         <div className="space-y-2">
           {customer.phone && (
-            <div className="flex items-center gap-2 text-sm text-slate-500">
+            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
               <Phone className="w-3.5 h-3.5 text-slate-400" />
               {customer.phone}
             </div>
           )}
           {customer.address && (
-            <div className="flex items-center gap-2 text-sm text-slate-500">
+            <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
               <MapPin className="w-3.5 h-3.5 text-slate-400" />
               {customer.address}
             </div>
@@ -110,17 +110,17 @@ export default function CustomerPanel({
         {/* Balance box */}
         <div className={cn(
           'rounded-xl p-4 text-center',
-          isDue     && 'bg-red-50',
-          isAdvance && 'bg-green-50',
-          !isDue && !isAdvance && 'bg-slate-50',
+          isDue     && 'bg-red-50 dark:bg-red-950/50',
+          isAdvance && 'bg-green-50 dark:bg-green-950/50',
+          !isDue && !isAdvance && 'bg-slate-50 dark:bg-slate-800/60',
         )}>
-          <p className="text-xs font-medium mb-1 text-slate-500">
+          <p className="text-xs font-medium mb-1 text-slate-500 dark:text-slate-400">
             {isDue ? 'Outstanding Due' : isAdvance ? 'Advance Balance' : 'Account Status'}
           </p>
           <p className={cn(
             'text-3xl font-bold',
-            isDue     && 'text-red-600',
-            isAdvance && 'text-green-600',
+            isDue     && 'text-red-600 dark:text-red-400',
+            isAdvance && 'text-green-600 dark:text-green-400',
             !isDue && !isAdvance && 'text-slate-400',
           )}>
             {customer.balance === 0
@@ -138,7 +138,7 @@ export default function CustomerPanel({
       disabled={paying}
       variant="outline"
       size="sm"
-      className="w-full border-green-200 text-green-600 hover:bg-green-50"
+      className="w-full border-green-200 dark:border-green-900 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-950/50"
     >
       {paying
         ? <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -156,7 +156,7 @@ export default function CustomerPanel({
 
         {/* Transaction history */}
         <div>
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
             History ({transactions.length})
           </p>
 
@@ -169,7 +169,7 @@ export default function CustomerPanel({
               {transactions.map(tx => (
                 <div
                   key={tx.id}
-                  className="flex items-start gap-3 p-3 rounded-lg bg-slate-50"
+                  className="flex items-start gap-3 p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60"
                 >
                   {/* Dot */}
                   <div className={cn(
@@ -178,7 +178,7 @@ export default function CustomerPanel({
                   )} />
 
                   <div className="flex-1 min-w-0">
-                    <p className={cn('text-sm text-slate-700 truncate', reversed.has(tx.id) && 'line-through text-slate-400')}>
+                    <p className={cn('text-sm text-slate-700 dark:text-slate-300 truncate', reversed.has(tx.id) && 'line-through text-slate-400')}>
                       {tx.description || tx.product || tx.type}
                     </p>
                     {tx.product && tx.quantity && tx.rate && (
@@ -190,7 +190,7 @@ export default function CustomerPanel({
                       {format(new Date(tx.date), 'dd MMM yyyy')}
                     </p>
                     {reversed.has(tx.id) ? (
-                      <p className="text-xs font-medium text-slate-500">Reversed</p>
+                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Reversed</p>
                     ) : !tx.reversal_of && (
                       <ReverseTransactionDialog transaction={tx} />
                     )}

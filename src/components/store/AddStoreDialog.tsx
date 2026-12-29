@@ -93,12 +93,12 @@ export default function AddStoreDialog() {
 
           {/* Name */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-slate-600">
+            <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Store Name
             </Label>
             <Input
               placeholder="e.g. Main Branch"
-              className="bg-slate-50 border-slate-200 focus:border-blue-400"
+              className="bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 focus:border-blue-400"
               {...register('name')}
             />
             {errors.name && (
@@ -108,12 +108,12 @@ export default function AddStoreDialog() {
 
           {/* Type */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-slate-600">
+            <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Store Type
             </Label>
             <select
               {...register('type')}
-              className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:border-blue-400 transition-colors"
+              className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-400 transition-colors"
             >
               <option value="Retail">Retail</option>
               <option value="Wholesale">Wholesale</option>
@@ -124,13 +124,13 @@ export default function AddStoreDialog() {
 
           {/* Description */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-slate-600">
+            <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Description{' '}
               <span className="text-slate-400 font-normal">(optional)</span>
             </Label>
             <Input
               placeholder="Brief description of this store"
-              className="bg-slate-50 border-slate-200 focus:border-blue-400"
+              className="bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 focus:border-blue-400"
               {...register('description')}
             />
           </div>

@@ -13,40 +13,41 @@ import {
   Shield,
   Zap,
 } from 'lucide-react'
+import { ThemeToggle } from '@/components/shared/Theme'
 import Logo from '@/components/shared/Logo'
 
 const FEATURES = [
   {
     icon: TrendingDown,
-    color: 'bg-red-50',
+    color: 'bg-red-50 dark:bg-red-950/50',
     iconColor: 'text-red-500',
     title: 'Udharo Tracking',
     desc: 'Know exactly who owes you and how much — across all your stores.',
   },
   {
     icon: Sparkles,
-    color: 'bg-blue-50',
+    color: 'bg-blue-50 dark:bg-blue-950/50',
     iconColor: 'text-blue-500',
     title: 'AI Assistant',
     desc: 'Ask "Who owes me the most?" and get instant answers in plain language.',
   },
   {
     icon: BarChart2,
-    color: 'bg-purple-50',
+    color: 'bg-purple-50 dark:bg-purple-950/50',
     iconColor: 'text-purple-500',
     title: 'Analytics',
     desc: 'Monthly sales charts, top due customers, payment trends.',
   },
   {
     icon: Users,
-    color: 'bg-green-50',
+    color: 'bg-green-50 dark:bg-green-950/50',
     iconColor: 'text-green-500',
     title: 'Multi-store',
     desc: 'Manage your Kathmandu store and Pokhara branch from one account.',
   },
   {
     icon: Shield,
-    color: 'bg-amber-50',
+    color: 'bg-amber-50 dark:bg-amber-950/50',
     iconColor: 'text-amber-500',
     title: 'Secure and Private',
     desc: 'Your data is yours only. Row-level security on every single record.',
@@ -90,12 +91,13 @@ export default function LandingPage() {
 }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white dark:bg-slate-900 flex flex-col">
 
       {/* Navbar */}
-      <nav className="border-b border-slate-100 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+      <nav className="border-b border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <Logo size="md" />
+          <ThemeToggle className="ml-auto mr-2 md:order-last md:ml-4 md:mr-0" />
           {/* Mobile CTA */}
           <button
             onClick={signInWithGoogle}
@@ -105,22 +107,22 @@ export default function LandingPage() {
             {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
             Get Started
           </button>
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex items-center gap-6 md:ml-auto">
             <button
               onClick={() => scrollTo('features')}
-              className="text-sm text-slate-500 hover:text-slate-900 transition-colors"
+              className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               Features
             </button>
             <button
               onClick={() => scrollTo('how-it-works')}
-              className="text-sm text-slate-500 hover:text-slate-900 transition-colors"
+              className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               How it works
             </button>
             <button
               onClick={() => scrollTo('contact')}
-              className="text-sm text-slate-500 hover:text-slate-900 transition-colors"
+              className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               Contact
             </button>
@@ -141,17 +143,17 @@ export default function LandingPage() {
 
         {/* Left */}
         <div>
-          <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 text-xs font-medium px-3 py-1.5 rounded-full mb-6">
+          <div className="inline-flex items-center gap-2 bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-medium px-3 py-1.5 rounded-full mb-6">
             <Sparkles className="w-3 h-3" />
             AI-powered store management
           </div>
 
-          <h1 className="text-4xl lg:text-5xl font-semibold text-slate-900 leading-tight mb-4">
+          <h1 className="text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-slate-100 leading-tight mb-4">
             Your digital khata.{' '}
-            <span className="text-blue-600">Smarter than ever.</span>
+            <span className="text-blue-600 dark:text-blue-400">Smarter than ever.</span>
           </h1>
 
-          <p className="text-lg text-slate-500 leading-relaxed mb-8 max-w-md">
+          <p className="text-lg text-slate-500 dark:text-slate-400 leading-relaxed mb-8 max-w-md">
             Track customer credit, record sales, collect payments — across
             all your stores. Ask anything about your business in plain language.
           </p>
@@ -160,7 +162,7 @@ export default function LandingPage() {
             <button
               onClick={signInWithGoogle}
               disabled={loading}
-              className="flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 text-slate-700 font-medium text-sm px-5 py-3 rounded-xl border border-slate-200 shadow-sm transition-all"
+              className="flex items-center justify-center gap-2.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium text-sm px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm transition-all"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -176,7 +178,7 @@ export default function LandingPage() {
             </button>
             <button
               onClick={() => scrollTo('features')}
-              className="flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 font-medium text-sm px-5 py-3 rounded-xl border border-slate-200 transition-colors"
+              className="flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 font-medium text-sm px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 transition-colors"
             >
               See features
             </button>
@@ -189,29 +191,29 @@ export default function LandingPage() {
 
         {/* Right — app preview */}
         <div className="hidden lg:block">
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
 
-            <div className="bg-slate-50 border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+            <div className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
               <Logo size="sm" />
-              <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
+              <span className="text-xs bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 px-2 py-0.5 rounded-full font-medium">
                 Live
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-3 p-4">
-              <div className="bg-red-50 rounded-xl p-3">
+              <div className="bg-red-50 dark:bg-red-950/50 rounded-xl p-3">
                 <p className="text-xs text-red-500 mb-1 flex items-center gap-1">
                   <TrendingDown className="w-3 h-3" />
                   Total Due
                 </p>
-                <p className="text-xl font-semibold text-red-600">Rs. 47,200</p>
+                <p className="text-xl font-semibold text-red-600 dark:text-red-400">Rs. 47,200</p>
               </div>
-              <div className="bg-green-50 rounded-xl p-3">
+              <div className="bg-green-50 dark:bg-green-950/50 rounded-xl p-3">
                 <p className="text-xs text-green-500 mb-1 flex items-center gap-1">
                   <TrendingUp className="w-3 h-3" />
                   Advance
                 </p>
-                <p className="text-xl font-semibold text-green-600">Rs. 8,500</p>
+                <p className="text-xl font-semibold text-green-600 dark:text-green-400">Rs. 8,500</p>
               </div>
             </div>
 
@@ -222,14 +224,14 @@ export default function LandingPage() {
               {RECENT_TX.map((tx, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-between py-2.5 border-b border-slate-50 last:border-0"
+                  className="flex items-center justify-between py-2.5 border-b border-slate-50 dark:border-slate-800 last:border-0"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-xs font-medium text-slate-600">
+                    <div className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-medium text-slate-600 dark:text-slate-300">
                       {tx.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-slate-800">{tx.name}</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-slate-200">{tx.name}</p>
                       <p className="text-xs text-slate-400">{tx.product} · {tx.time}</p>
                     </div>
                   </div>
@@ -255,13 +257,13 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="bg-slate-50 py-16">
+      <section id="features" className="bg-slate-50 dark:bg-slate-800/60 py-16">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-semibold text-slate-900 mb-3">
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-slate-100 mb-3">
               Everything you need to run your store
             </h2>
-            <p className="text-slate-500 max-w-md mx-auto text-sm leading-relaxed">
+            <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto text-sm leading-relaxed">
               Replace your physical khata with something smarter.
               All stores, all customers, one place.
             </p>
@@ -270,15 +272,15 @@ export default function LandingPage() {
             {FEATURES.map((f) => (
               <div
                 key={f.title}
-                className="bg-white border border-slate-200 rounded-xl p-5 hover:border-blue-200 hover:shadow-sm transition-all"
+                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 hover:border-blue-200 dark:hover:border-blue-900 hover:shadow-sm transition-all"
               >
                 <div className={`w-9 h-9 ${f.color} rounded-lg flex items-center justify-center mb-3`}>
                   <f.icon className={`w-4 h-4 ${f.iconColor}`} />
                 </div>
-                <h3 className="text-sm font-semibold text-slate-900 mb-1.5">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1.5">
                   {f.title}
                 </h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {f.desc}
                 </p>
               </div>
@@ -291,10 +293,10 @@ export default function LandingPage() {
       <section id="how-it-works" className="py-16">
         <div className="max-w-4xl mx-auto px-6">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-semibold text-slate-900 mb-3">
+            <h2 className="text-2xl font-semibold text-slate-900 dark:text-slate-100 mb-3">
               How it works
             </h2>
-            <p className="text-slate-500 text-sm">3 simple steps to get started</p>
+            <p className="text-slate-500 dark:text-slate-400 text-sm">3 simple steps to get started</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
@@ -321,10 +323,10 @@ export default function LandingPage() {
                 <div className={`w-12 h-12 ${item.color} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
                   <span className="text-white font-semibold text-sm">{item.step}</span>
                 </div>
-                <h3 className="text-sm font-semibold text-slate-900 mb-2">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-2">
                   {item.title}
                 </h3>
-                <p className="text-xs text-slate-500 leading-relaxed">
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {item.desc}
                 </p>
               </div>
@@ -364,7 +366,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer id="contact" className="bg-slate-900 py-12">
+      <footer id="contact" className="bg-slate-900 dark:bg-slate-950 py-12">
         <div className="max-w-6xl mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
 

@@ -54,7 +54,7 @@ export default function Logo({
 
       {showText && (
         <div>
-          <p className={cn('font-semibold text-slate-900 leading-none', textSizes[size])}>
+          <p className={cn('font-semibold text-slate-900 dark:text-slate-100 leading-none', textSizes[size])}>
             StoreOS
           </p>
           {size === 'lg' && (

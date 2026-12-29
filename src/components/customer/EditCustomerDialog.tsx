@@ -73,7 +73,7 @@ export default function EditCustomerDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+        <button className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
           <Pencil className="w-3.5 h-3.5 text-slate-400" />
         </button>
       </DialogTrigger>

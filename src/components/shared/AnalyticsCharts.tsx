@@ -43,8 +43,8 @@ interface Props {
 function CurrencyTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-sm text-xs">
-      <p className="font-medium text-slate-700 mb-1">{label}</p>
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 shadow-sm text-xs">
+      <p className="font-medium text-slate-700 dark:text-slate-300 mb-1">{label}</p>
       {payload.map((p: any) => (
         <p key={p.name} style={{ color: p.color }}>
           {p.name}: {formatCurrency(p.value)}
@@ -56,23 +56,23 @@ function CurrencyTooltip({ active, payload, label }: any) {
 
 export function MonthlyBarChart({ data }: { data: MonthlyData[] }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
-      <h3 className="text-sm font-semibold text-slate-900 mb-1">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">
         Monthly Sales vs Collections
       </h3>
       <p className="text-xs text-slate-400 mb-4">Last 6 months</p>
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={data} barCategoryGap="30%">
-          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
           <XAxis
             dataKey="month"
-            tick={{ fontSize: 11, fill: '#94a3b8' }}
+            tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             tickFormatter={v => formatCurrencyShort(v)}
-            tick={{ fontSize: 11, fill: '#94a3b8' }}
+            tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
             axisLine={false}
             tickLine={false}
           />
@@ -100,14 +100,14 @@ export function MonthlyBarChart({ data }: { data: MonthlyData[] }) {
 
 export function TopDueChart({ data }: { data: TopDue[] }) {
   if (!data.length) return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-center h-[280px]">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex items-center justify-center h-[280px]">
       <p className="text-slate-400 text-sm">No outstanding dues</p>
     </div>
   )
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
-      <h3 className="text-sm font-semibold text-slate-900 mb-1">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">
         Top Customers by Due
       </h3>
       <p className="text-xs text-slate-400 mb-4">Highest outstanding balances</p>
@@ -117,18 +117,18 @@ export function TopDueChart({ data }: { data: TopDue[] }) {
           layout="vertical"
           barCategoryGap="25%"
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
           <XAxis
             type="number"
             tickFormatter={v => formatCurrencyShort(v)}
-            tick={{ fontSize: 11, fill: '#94a3b8' }}
+            tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             type="category"
             dataKey="name"
-            tick={{ fontSize: 11, fill: '#64748b' }}
+            tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
             axisLine={false}
             tickLine={false}
             width={80}
@@ -138,7 +138,9 @@ export function TopDueChart({ data }: { data: TopDue[] }) {
             contentStyle={{
               fontSize: 12,
               borderRadius: 8,
-              border: '1px solid #e2e8f0'
+              border: '1px solid hsl(var(--border))',
+              background: 'hsl(var(--popover))',
+              color: 'hsl(var(--popover-foreground))'
             }}
           />
           <Bar
@@ -156,8 +158,8 @@ export function DistributionPieChart({ data }: { data: Distribution[] }) {
   const total = data.reduce((s, d) => s + d.value, 0)
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
-      <h3 className="text-sm font-semibold text-slate-900 mb-1">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">
         Customer Balance Distribution
       </h3>
       <p className="text-xs text-slate-400 mb-4">
@@ -186,7 +188,9 @@ export function DistributionPieChart({ data }: { data: Distribution[] }) {
             contentStyle={{
               fontSize: 12,
               borderRadius: 8,
-              border: '1px solid #e2e8f0'
+              border: '1px solid hsl(var(--border))',
+              background: 'hsl(var(--popover))',
+              color: 'hsl(var(--popover-foreground))'
             }}
           />
           <Legend
