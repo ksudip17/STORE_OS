@@ -1,237 +1,142 @@
--- ============================================================================
--- StoreOS — Database Schema
--- Apply this in the Supabase SQL editor. It creates tables, enables Row Level
--- Security (the backbone of multi-tenancy), and installs the balance trigger.
--- ============================================================================
+-- StoreOS database. Run once in the SQL editor of a NEW, empty Supabase project.
 
--- ---------------------------------------------------------------------------
--- 1. PROFILES — mirrors auth.users
--- ---------------------------------------------------------------------------
-create table if not exists public.profiles (
-  id          uuid primary key references auth.users(id) on delete cascade,
-  full_name   text,
-  username    text unique,
-  avatar_url  text,
-  updated_at  timestamptz default now()
+begin;
+
+-- Tables ---------------------------------------------------------------------
+
+create table public.profiles (
+  id         uuid primary key references auth.users (id) on delete cascade,
+  full_name  text,
+  username   text,
+  avatar_url text,
+  updated_at timestamptz not null default now()
 );
 
-alter table public.profiles enable row level security;
-
-drop policy if exists "Users can view own profile" on public.profiles;
-create policy "Users can view own profile"
-  on public.profiles for select
-  using (auth.uid() = id);
-
-drop policy if exists "Users can update own profile" on public.profiles;
-create policy "Users can update own profile"
-  on public.profiles for update
-  using (auth.uid() = id);
-
--- Auto-create a profile row when a new auth user signs up.
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer set search_path = public
-as $$
-begin
-  insert into public.profiles (id, full_name, avatar_url)
-  values (
-    new.id,
-    new.raw_user_meta_data ->> 'full_name',
-    new.raw_user_meta_data ->> 'avatar_url'
-  )
-  on conflict (id) do nothing;
-  return new;
-end;
-$$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute procedure public.handle_new_user();
-
--- ---------------------------------------------------------------------------
--- 2. STORES
--- ---------------------------------------------------------------------------
-create table if not exists public.stores (
+create table public.stores (
   id          uuid primary key default gen_random_uuid(),
-  user_id     uuid not null references auth.users(id) on delete cascade,
-  name        text not null,
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  name        text not null check (char_length(trim(name)) between 1 and 50),
   type        text not null check (type in ('Retail', 'Wholesale', 'Online', 'Service')),
-  description text,
-  created_at  timestamptz default now()
+  description text check (char_length(description) <= 200),
+  created_at  timestamptz not null default now()
 );
 
-alter table public.stores enable row level security;
-
-drop policy if exists "Users can view own stores" on public.stores;
-create policy "Users can view own stores"
-  on public.stores for select
-  using (auth.uid() = user_id);
-
-drop policy if exists "Users can insert own stores" on public.stores;
-create policy "Users can insert own stores"
-  on public.stores for insert
-  with check (auth.uid() = user_id);
-
-drop policy if exists "Users can update own stores" on public.stores;
-create policy "Users can update own stores"
-  on public.stores for update
-  using (auth.uid() = user_id);
-
-drop policy if exists "Users can delete own stores" on public.stores;
-create policy "Users can delete own stores"
-  on public.stores for delete
-  using (auth.uid() = user_id);
-
--- ---------------------------------------------------------------------------
--- 3. CUSTOMERS
--- ---------------------------------------------------------------------------
-create table if not exists public.customers (
+-- balance: negative = customer owes (due), positive = paid ahead (advance)
+create table public.customers (
   id         uuid primary key default gen_random_uuid(),
-  store_id   uuid not null references public.stores(id) on delete cascade,
-  name       text not null,
-  phone      text,
-  address    text,
-  -- Positive = advance (customer paid ahead), Negative = due (owes you)
-  balance    numeric(14, 2) not null default 0,
-  created_at timestamptz default now()
+  store_id   uuid not null references public.stores (id) on delete cascade,
+  name       text not null check (char_length(trim(name)) between 1 and 100),
+  phone      text check (char_length(phone) <= 20),
+  address    text check (char_length(address) <= 200),
+  balance    numeric(12,2) not null default 0,
+  created_at timestamptz not null default now()
 );
 
-alter table public.customers enable row level security;
-
--- RLS for customers resolves ownership through the parent store.
-drop policy if exists "Users can view customers in own stores" on public.customers;
-create policy "Users can view customers in own stores"
-  on public.customers for select
-  using (
-    exists (
-      select 1 from public.stores
-      where stores.id = customers.store_id
-        and stores.user_id = auth.uid()
-    )
-  );
-
-drop policy if exists "Users can insert customers in own stores" on public.customers;
-create policy "Users can insert customers in own stores"
-  on public.customers for insert
-  with check (
-    exists (
-      select 1 from public.stores
-      where stores.id = customers.store_id
-        and stores.user_id = auth.uid()
-    )
-  );
-
-drop policy if exists "Users can update customers in own stores" on public.customers;
-create policy "Users can update customers in own stores"
-  on public.customers for update
-  using (
-    exists (
-      select 1 from public.stores
-      where stores.id = customers.store_id
-        and stores.user_id = auth.uid()
-    )
-  );
-
-drop policy if exists "Users can delete customers in own stores" on public.customers;
-create policy "Users can delete customers in own stores"
-  on public.customers for delete
-  using (
-    exists (
-      select 1 from public.stores
-      where stores.id = customers.store_id
-        and stores.user_id = auth.uid()
-    )
-  );
-
--- ---------------------------------------------------------------------------
--- 4. TRANSACTIONS
--- ---------------------------------------------------------------------------
-create table if not exists public.transactions (
+create table public.transactions (
   id          uuid primary key default gen_random_uuid(),
-  customer_id uuid not null references public.customers(id) on delete cascade,
+  customer_id uuid not null references public.customers (id) on delete cascade,
   type        text not null check (type in ('sale', 'payment')),
-  amount      numeric(14, 2) not null check (amount > 0),
-  description text,
-  product     text,
-  quantity    numeric(14, 2),
-  rate        numeric(14, 2),
+  amount      numeric(12,2) not null check (amount > 0),
+  description text check (char_length(description) <= 300),
+  product     text check (char_length(product) <= 150),
+  quantity    numeric(12,2) check (quantity >= 0),
+  rate        numeric(12,2) check (rate >= 0),
   date        timestamptz not null default now()
 );
 
+create index on public.stores (user_id);
+create index on public.customers (store_id);
+create index on public.transactions (customer_id, date desc);
+
+-- Balance: a sale subtracts, a payment adds ----------------------------------
+
+create function public.update_customer_balance() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  update public.customers
+  set balance = balance + case when new.type = 'payment' then new.amount else -new.amount end
+  where id = new.customer_id;
+  return new;
+end $$;
+
+create trigger transactions_update_balance
+  after insert on public.transactions
+  for each row execute function public.update_customer_balance();
+
+-- Profile row for every new sign-up ------------------------------------------
+
+create function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, full_name, avatar_url)
+  values (new.id, new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'avatar_url');
+  return new;
+end $$;
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Row level security: users reach only their own data ------------------------
+
+alter table public.profiles     enable row level security;
+alter table public.stores       enable row level security;
+alter table public.customers    enable row level security;
 alter table public.transactions enable row level security;
 
-drop policy if exists "Users can view transactions in own stores" on public.transactions;
-create policy "Users can view transactions in own stores"
-  on public.transactions for select
-  using (
-    exists (
-      select 1 from public.customers
-      join public.stores on stores.id = customers.store_id
-      where customers.id = transactions.customer_id
-        and stores.user_id = auth.uid()
-    )
-  );
+-- Profiles: own row only
+create policy profiles_select on public.profiles for select to authenticated
+  using (id = (select auth.uid()));
+create policy profiles_insert on public.profiles for insert to authenticated
+  with check (id = (select auth.uid()));
+create policy profiles_update on public.profiles for update to authenticated
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
 
-drop policy if exists "Users can insert transactions in own stores" on public.transactions;
-create policy "Users can insert transactions in own stores"
-  on public.transactions for insert
-  with check (
-    exists (
-      select 1 from public.customers
-      join public.stores on stores.id = customers.store_id
-      where customers.id = transactions.customer_id
-        and stores.user_id = auth.uid()
-    )
-  );
+-- Stores: owned by the user
+create policy stores_owner on public.stores for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
 
--- Balance updates are handled exclusively by the DB trigger below, so users
--- cannot directly UPDATE/DELETE transactions (prevents tampering).
-drop policy if exists "Users can update transactions in own stores" on public.transactions;
-create policy "Users can update transactions in own stores"
-  on public.transactions for update
-  using (false);
+-- Customers: must belong to one of the user's stores
+create policy customers_owner on public.customers for all to authenticated
+  using (exists (
+    select 1 from public.stores s
+    where s.id = customers.store_id and s.user_id = (select auth.uid())
+  ))
+  with check (exists (
+    select 1 from public.stores s
+    where s.id = customers.store_id and s.user_id = (select auth.uid())
+  ));
 
-drop policy if exists "Users can delete transactions in own stores" on public.transactions;
-create policy "Users can delete transactions in own stores"
-  on public.transactions for delete
-  using (false);
+-- Transactions: read and add only. No update or delete policy, so history cannot be
+-- rewritten. Deleting a customer or store still cascades through the foreign keys.
+create policy transactions_select on public.transactions for select to authenticated
+  using (exists (
+    select 1 from public.customers c
+    join public.stores s on s.id = c.store_id
+    where c.id = transactions.customer_id and s.user_id = (select auth.uid())
+  ));
+create policy transactions_insert on public.transactions for insert to authenticated
+  with check (exists (
+    select 1 from public.customers c
+    join public.stores s on s.id = c.store_id
+    where c.id = transactions.customer_id and s.user_id = (select auth.uid())
+  ));
 
--- ---------------------------------------------------------------------------
--- 5. BALANCE TRIGGER
--- A sale increases the customer's due (balance -= amount).
--- A payment decreases it (balance += amount). The client never writes balance.
--- ---------------------------------------------------------------------------
-create or replace function public.update_customer_balance()
-returns trigger
-language plpgsql
-security definer set search_path = public
-as $$
-begin
-  if (tg_op = 'INSERT') then
-    if (new.type = 'sale') then
-      update public.customers
-        set balance = balance - new.amount
-        where id = new.customer_id;
-    elsif (new.type = 'payment') then
-      update public.customers
-        set balance = balance + new.amount
-        where id = new.customer_id;
-    end if;
-  end if;
-  return new;
-end;
-$$;
+-- Data API access: signed-in users only --------------------------------------
 
-drop trigger if exists on_transaction_balance on public.transactions;
-create trigger on_transaction_balance
-  after insert on public.transactions
-  for each row execute procedure public.update_customer_balance();
+revoke all on public.profiles, public.stores, public.customers, public.transactions
+  from anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.stores, public.customers to authenticated;
+grant select, insert on public.transactions to authenticated;
 
--- ---------------------------------------------------------------------------
--- 6. INDEXES — keep lookups fast
--- ---------------------------------------------------------------------------
-create index if not exists idx_customers_store_id     on public.customers(store_id);
-create index if not exists idx_transactions_customer  on public.transactions(customer_id);
-create index if not exists idx_transactions_date      on public.transactions(date);
+-- Realtime -------------------------------------------------------------------
+
+alter publication supabase_realtime
+  add table public.stores, public.customers, public.transactions;
+
+commit;
