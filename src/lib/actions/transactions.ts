@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { assertNoError } from '@/lib/supabase/errors'
+import { fetchAll } from '@/lib/supabase/fetch-all'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
@@ -70,44 +71,32 @@ export async function getCustomerTransactions(customerId: string) {
   return data
 }
 
-// Batch-fetch transactions for a set of customers that are guaranteed to
-// belong to the caller's stores. Avoids the N+1 query loop.
-export async function getTransactionsForCustomers(customerIds: string[]) {
+// All transactions of one store in a single query (no N+1). Filtering through
+// the customers join avoids sending a long list of customer IDs in the URL.
+export async function getStoreTransactions(storeId: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user || customerIds.length === 0) return []
+  if (!user) return []
 
-  const { data: customers, error: customersError } = await supabase
-    .from('customers')
-    .select('id, store_id')
-    .in('id', customerIds)
-
-  assertNoError(customersError)
-
-  if (!customers?.length) return []
-
-  const { data: stores, error: storesError } = await supabase
+  const { data: store, error: storeError } = await supabase
     .from('stores')
     .select('id')
+    .eq('id', storeId)
     .eq('user_id', user.id)
+    .maybeSingle()
 
-  assertNoError(storesError)
+  assertNoError(storeError)
+  if (!store) return []
 
-  const ownedStoreIds = new Set((stores ?? []).map(s => s.id))
-  const safeIds = customers
-    .filter(c => ownedStoreIds.has(c.store_id))
-    .map(c => c.id)
-
-  if (safeIds.length === 0) return []
-
-  const { data, error } = await supabase
-    .from('transactions')
-    .select('*')
-    .in('customer_id', safeIds)
-    .order('date', { ascending: false })
-
-  assertNoError(error)
-  return data
+  return fetchAll((from, to) =>
+    supabase
+      .from('transactions')
+      .select('*, customers!inner(store_id)')
+      .eq('customers.store_id', storeId)
+      .order('date', { ascending: false })
+      .order('id')
+      .range(from, to)
+  )
 }
 
 const transactionSchema = z.object({

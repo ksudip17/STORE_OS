@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { assertNoError } from '@/lib/supabase/errors'
 import { getStoreCustomers } from '@/lib/actions/customers'
-import { getTransactionsForCustomers } from '@/lib/actions/transactions'
+import { getStoreTransactions } from '@/lib/actions/transactions'
 import StoreDetailClient from './StoreDetailClient'
 import { z } from 'zod'
 
@@ -40,9 +40,7 @@ export default async function StoreDetailPage({ params }: Props) {
   // Fix (B2): batch-fetch all transactions in ONE query instead of one
   // round-trip per customer (N+1).
   const transactionsByCustomer: Record<string, any[]> = {}
-  const allTransactions = await getTransactionsForCustomers(
-    customers.map(c => c.id)
-  )
+  const allTransactions = await getStoreTransactions(storeId)
   for (const tx of allTransactions) {
     (transactionsByCustomer[tx.customer_id] ??= []).push(tx)
   }

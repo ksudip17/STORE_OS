@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { assertNoError } from '@/lib/supabase/errors'
+import { fetchAll } from '@/lib/supabase/fetch-all'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import type { StoreType } from '@/lib/types'
@@ -31,14 +32,15 @@ export async function getCustomers() {
   const stores = await getStores()
   if (!stores.length) return []
 
-  const { data, error } = await supabase
-    .from('customers')
-    .select('*')
-    .in('store_id', stores.map(s => s.id))
-    .order('created_at', { ascending: false })
-
-  assertNoError(error)
-  return data
+  return fetchAll((from, to) =>
+    supabase
+      .from('customers')
+      .select('*')
+      .in('store_id', stores.map(s => s.id))
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to)
+  )
 }
 
 // Create a new store

@@ -2,46 +2,34 @@ import { NextRequest, NextResponse } from 'next/server'
 import Groq from 'groq-sdk'
 import { createClient } from '@/lib/supabase/server'
 import { assertNoError } from '@/lib/supabase/errors'
+import { fetchAll } from '@/lib/supabase/fetch-all'
+import { nepalMonthStart } from '@/lib/nepal-time'
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 })
 
-// Nepal is UTC+5:45 all year, while the server usually runs in UTC.
-const NEPAL_OFFSET_MS = (5 * 60 + 45) * 60_000
-
-function startOfMonthInNepal(): string {
-  const now = new Date(Date.now() + NEPAL_OFFSET_MS)
-  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
-  return new Date(start - NEPAL_OFFSET_MS).toISOString()
-}
-
-// Totals need every transaction of the month, and Supabase returns a limited
-// number of rows per request, so read page by page until nothing is left.
 async function getMonthTotals(
   supabase: Awaited<ReturnType<typeof createClient>>,
-  customerIds: string[]
+  storeIds: string[]
 ) {
   const totals = { sale: 0, payment: 0 }
-  if (!customerIds.length) return totals
+  if (!storeIds.length) return totals
 
-  const since = startOfMonthInNepal()
-  for (let from = 0; ; ) {
-    const { data, error } = await supabase
+  const since = nepalMonthStart().toISOString()
+  const transactions = await fetchAll((from, to) =>
+    supabase
       .from('transactions')
-      .select('type, amount')
-      .in('customer_id', customerIds)
+      .select('type, amount, customers!inner(store_id)')
+      .in('customers.store_id', storeIds)
       .gte('date', since)
       .eq('is_opening', false)
       .order('id')
-      .range(from, from + 999)
+      .range(from, to)
+  )
 
-    if (error) throw error
-    if (!data.length) return totals
-
-    for (const tx of data) totals[tx.type as 'sale' | 'payment'] += tx.amount
-    from += data.length
-  }
+  for (const tx of transactions) totals[tx.type as 'sale' | 'payment'] += tx.amount
+  return totals
 }
 
 // --- In-memory rate limiting (per user) --------------------------------
@@ -144,22 +132,22 @@ export async function POST(req: NextRequest) {
     const storeIds = stores?.map(s => s.id) ?? []
 
     // Guard .in() against empty arrays
-    const { data: customers, error: customersError } = storeIds.length
-      ? await supabase
-          .from('customers')
-          .select('*')
-          .in('store_id', storeIds)
-      : { data: [], error: null }
+    const customers = storeIds.length
+      ? await fetchAll((from, to) =>
+          supabase
+            .from('customers')
+            .select('*')
+            .in('store_id', storeIds)
+            .order('id')
+            .range(from, to)
+        )
+      : []
 
-    assertNoError(customersError)
-
-    const customerIds = customers?.map(c => c.id) ?? []
-
-    const { data: transactions, error: transactionsError } = customerIds.length
+    const { data: transactions, error: transactionsError } = storeIds.length
       ? await supabase
           .from('transactions')
-          .select('*')
-          .in('customer_id', customerIds)
+          .select('*, customers!inner(store_id)')
+          .in('customers.store_id', storeIds)
           .eq('is_opening', false)
           .order('date', { ascending: false })
           .limit(100)
@@ -187,7 +175,7 @@ export async function POST(req: NextRequest) {
         store: stores?.find(s => s.id === c.store_id)?.name,
       }))
 
-    const monthTotals = await getMonthTotals(supabase, customerIds)
+    const monthTotals = await getMonthTotals(supabase, storeIds)
 
     const recentTransactions = (transactions ?? [])
       .slice(0, 20)
@@ -196,7 +184,7 @@ export async function POST(req: NextRequest) {
         type: tx.type,
         amount: tx.amount,
         product: tx.product,
-        date: new Date(tx.date).toLocaleDateString('en-NP'),
+        date: new Date(tx.date).toLocaleDateString('en-NP', { timeZone: 'Asia/Kathmandu' }),
       }))
 
     // Harden the system prompt against prompt injection (A4).

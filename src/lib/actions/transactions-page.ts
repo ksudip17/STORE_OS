@@ -2,6 +2,8 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { assertNoError } from '@/lib/supabase/errors'
+import { fetchAll } from '@/lib/supabase/fetch-all'
+import { nepalMonthStart } from '@/lib/nepal-time'
 
 export async function getAllTransactions() {
   const supabase = await createClient()
@@ -17,33 +19,42 @@ export async function getAllTransactions() {
 
   if (!stores?.length) return []
 
-  // Fix: guard before .in() to prevent empty array sending all rows
-  const { data: customers, error: customersError } = await supabase
-    .from('customers')
-    .select('id, name, phone, store_id')
-    .in('store_id', stores.map(s => s.id))
+  const storeIds = stores.map(s => s.id)
 
-  assertNoError(customersError)
+  const customers = await fetchAll((from, to) =>
+    supabase
+      .from('customers')
+      .select('id, name, phone, store_id')
+      .in('store_id', storeIds)
+      .order('id')
+      .range(from, to)
+  )
 
-  if (!customers?.length) return []
+  if (!customers.length) return []
 
-  const { data: transactions, error } = await supabase
-    .from('transactions')
-    .select('*')
-    .in('customer_id', customers.map(c => c.id))
-    .order('date', { ascending: false })
+  const transactions = await fetchAll((from, to) =>
+    supabase
+      .from('transactions')
+      .select('*, customers!inner(store_id)')
+      .in('customers.store_id', storeIds)
+      .order('date', { ascending: false })
+      .order('id')
+      .range(from, to)
+  )
 
-  assertNoError(error)
+  const customerById = new Map(customers.map(c => [c.id, c]))
+  const storeNameById = new Map(stores.map(s => [s.id, s.name]))
 
-  return transactions.map(tx => ({
-    ...tx,
-    customerName: customers.find(c => c.id === tx.customer_id)?.name ?? '—',
-    customerPhone: customers.find(c => c.id === tx.customer_id)?.phone ?? '',
-    storeId: customers.find(c => c.id === tx.customer_id)?.store_id ?? '',
-    storeName: stores.find(s =>
-      s.id === customers.find(c => c.id === tx.customer_id)?.store_id
-    )?.name ?? '—',
-  }))
+  return transactions.map(tx => {
+    const customer = customerById.get(tx.customer_id)
+    return {
+      ...tx,
+      customerName: customer?.name ?? '—',
+      customerPhone: customer?.phone ?? '',
+      storeId: customer?.store_id ?? '',
+      storeName: storeNameById.get(customer?.store_id) ?? '—',
+    }
+  })
 }
 
 export async function getAnalyticsData() {
@@ -62,30 +73,27 @@ export async function getAnalyticsData() {
 
   const storeIds = stores.map(s => s.id)
 
-  // Fix: guard every .in() query against empty arrays
-  const { data: customers, error: customersError } = storeIds.length
-    ? await supabase
-        .from('customers')
-        .select('id, name, balance, store_id')
-        .in('store_id', storeIds)
-    : { data: [], error: null }
+  const customers = await fetchAll((from, to) =>
+    supabase
+      .from('customers')
+      .select('id, name, balance, store_id')
+      .in('store_id', storeIds)
+      .order('id')
+      .range(from, to)
+  )
 
-  assertNoError(customersError)
+  if (!customers.length) return null
 
-  if (!customers?.length) return null
-
-  const customerIds = customers.map(c => c.id)
-
-  const { data: transactions, error: transactionsError } = customerIds.length
-    ? await supabase
-        .from('transactions')
-        .select('*')
-        .in('customer_id', customerIds)
-        .eq('is_opening', false)
-        .order('date', { ascending: true })
-    : { data: [], error: null }
-
-  assertNoError(transactionsError)
+  const transactions = await fetchAll((from, to) =>
+    supabase
+      .from('transactions')
+      .select('*, customers!inner(store_id)')
+      .in('customers.store_id', storeIds)
+      .eq('is_opening', false)
+      .order('date', { ascending: true })
+      .order('id')
+      .range(from, to)
+  )
 
   // Build last 6 months data
   const months: {
@@ -96,18 +104,17 @@ export async function getAnalyticsData() {
   }[] = []
 
   for (let i = 5; i >= 0; i--) {
-    const date = new Date()
-    date.setMonth(date.getMonth() - i)
-    const year = date.getFullYear()
-    const month = date.getMonth()
-    const label = date.toLocaleDateString('en-NP', {
+    const start = nepalMonthStart(i)
+    const end = nepalMonthStart(i - 1)
+    const label = start.toLocaleDateString('en-NP', {
       month: 'short',
       year: '2-digit',
+      timeZone: 'Asia/Kathmandu',
     })
 
-    const monthTx = (transactions ?? []).filter(tx => {
+    const monthTx = transactions.filter(tx => {
       const d = new Date(tx.date)
-      return d.getFullYear() === year && d.getMonth() === month
+      return d >= start && d < end
     })
 
     const sales = monthTx
