@@ -159,6 +159,7 @@ export async function deleteCustomer(customerId: string, storeId: string) {
   if (error) throw new Error(error.message)
   revalidatePath(`/store/${storeId}`)
   revalidatePath('/customers')
+  revalidatePath('/transactions')
   revalidatePath('/dashboard')
 }
 

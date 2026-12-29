@@ -13,6 +13,7 @@ import { format } from 'date-fns'
 import DownloadPDFButton from './CustomerPDF'
 import { Pencil } from 'lucide-react'
 import EditCustomerDialog from './EditCustomerDialog'
+import DeleteCustomerDialog from './DeleteCustomerDialog'
 
 
 
@@ -71,6 +72,7 @@ export default function CustomerPanel({
   {/* Right side — edit + close */}
   <div className="flex items-center gap-1">
     <EditCustomerDialog customer={customer} storeId={storeId} />
+    <DeleteCustomerDialog customer={customer} storeId={storeId} onDeleted={onClose} />
     <button
       onClick={onClose}
       className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
