@@ -8,9 +8,8 @@ import { z } from 'zod'
 import { toast } from 'sonner'
 import { Loader2, Plus, Store } from 'lucide-react'
 import { createStore } from '@/lib/actions/stores'
+import FormField, { FieldLabel, selectClass } from '@/components/shared/FormField'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Dialog,
   DialogContent,
@@ -20,7 +19,7 @@ import {
 import type { StoreType } from '@/lib/types'
 
 const schema = z.object({
-  name: z.string().min(1, 'Store name is required').max(50),
+  name: z.string().trim().min(1, 'Store name is required').max(50),
   type: z.enum(['Retail', 'Wholesale', 'Online', 'Service']),
   description: z.string().max(200).optional(),
 })
@@ -58,7 +57,7 @@ export default function AddStoreDialog() {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={next => { if (!next) reset(); setOpen(next) }}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-1.5">
           <Plus className="w-4 h-4" />
@@ -92,29 +91,18 @@ export default function AddStoreDialog() {
         <form onSubmit={handleSubmit(onSubmit)} className="px-6 py-5 space-y-4">
 
           {/* Name */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Store Name
-            </Label>
-            <Input
-              placeholder="e.g. Main Branch"
-              className="bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 focus:border-blue-400"
-              {...register('name')}
-            />
-            {errors.name && (
-              <p className="text-xs text-red-500">{errors.name.message}</p>
-            )}
-          </div>
+          <FormField
+            label="Store Name"
+            placeholder="e.g. Main Branch"
+            maxLength={50}
+            error={errors.name?.message}
+            {...register('name')}
+          />
 
           {/* Type */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Store Type
-            </Label>
-            <select
-              {...register('type')}
-              className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-400 transition-colors"
-            >
+            <FieldLabel htmlFor="new-store-type">Store Type</FieldLabel>
+            <select id="new-store-type" {...register('type')} className={selectClass}>
               <option value="Retail">Retail</option>
               <option value="Wholesale">Wholesale</option>
               <option value="Online">Online</option>
@@ -123,17 +111,13 @@ export default function AddStoreDialog() {
           </div>
 
           {/* Description */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Description{' '}
-              <span className="text-slate-400 font-normal">(optional)</span>
-            </Label>
-            <Input
-              placeholder="Brief description of this store"
-              className="bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 focus:border-blue-400"
-              {...register('description')}
-            />
-          </div>
+          <FormField
+            label="Description"
+            optional
+            placeholder="Brief description of this store"
+            maxLength={200}
+            {...register('description')}
+          />
 
           {/* Actions */}
           <div className="flex gap-2 pt-1">
@@ -145,16 +129,10 @@ export default function AddStoreDialog() {
             >
               Cancel
             </Button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-all disabled:opacity-60"
-            >
-              {isSubmitting && (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              )}
+            <Button type="submit" className="flex-1" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="animate-spin" />}
               Create Store
-            </button>
+            </Button>
           </div>
 
         </form>

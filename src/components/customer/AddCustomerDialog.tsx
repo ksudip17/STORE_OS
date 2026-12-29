@@ -3,8 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Loader2, UserPlus, MapPin, Phone, User, Wallet } from 'lucide-react'
+import { Loader2, UserPlus, Wallet } from 'lucide-react'
 import { createCustomer } from '@/lib/actions/customers'
+import FormField from '@/components/shared/FormField'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -71,7 +72,7 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={next => next ? setOpen(true) : handleClose()}>
       <DialogTrigger asChild>
         <Button size="sm" className="gap-1.5">
           <UserPlus className="w-4 h-4" />
@@ -104,76 +105,38 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
         {/* Form body */}
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
 
-          {/* Name */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Full Name
-            </label>
-            <div className={cn(
-              'flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/60 border rounded-lg px-3 py-2.5 transition-colors',
-              nameError
-                ? 'border-red-300 dark:border-red-800'
-                : 'border-slate-200 dark:border-slate-800 focus-within:border-blue-400'
-            )}>
-              <User className="w-4 h-4 text-slate-400 shrink-0" />
-              <input
-                value={name}
-                onChange={e => setName(e.target.value)}
-                placeholder="e.g. Samir Thapa"
-                className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
-              />
-            </div>
-            {nameError && (
-              <p className="text-xs text-red-500">{nameError}</p>
-            )}
-          </div>
-
-          {/* Phone */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Phone{' '}
-              <span className="text-slate-400 font-normal">(optional)</span>
-            </label>
-            <div className="flex gap-2">
-              <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 shrink-0">
-                <span className="text-sm">🇳🇵</span>
-                <span className="text-sm text-slate-600 dark:text-slate-300 font-medium">+977</span>
-              </div>
-              <div className="flex-1 flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 focus-within:border-blue-400 transition-colors">
-                <Phone className="w-4 h-4 text-slate-400 shrink-0" />
-                <input
-                  value={phone}
-                  onChange={e => setPhone(e.target.value)}
-                  placeholder="98XXXXXXXX"
-                  className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Address */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              Address{' '}
-              <span className="text-slate-400 font-normal">(optional)</span>
-            </label>
-            <div className="flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 focus-within:border-blue-400 transition-colors">
-              <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
-              <input
-                value={address}
-                onChange={e => setAddress(e.target.value)}
-                placeholder="e.g. Thamel, Kathmandu"
-                className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
-              />
-            </div>
-          </div>
+          <FormField
+            label="Full Name"
+            placeholder="e.g. Samir Thapa"
+            maxLength={100}
+            value={name}
+            error={nameError}
+            onChange={e => { setName(e.target.value); setNameError('') }}
+          />
+          <FormField
+            label="Phone"
+            optional
+            type="tel"
+            placeholder="98XXXXXXXX"
+            maxLength={20}
+            value={phone}
+            onChange={e => setPhone(e.target.value)}
+          />
+          <FormField
+            label="Address"
+            optional
+            placeholder="e.g. Thamel, Kathmandu"
+            maxLength={200}
+            value={address}
+            onChange={e => setAddress(e.target.value)}
+          />
 
           {/* Opening balance */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Opening Balance{' '}
               <span className="text-slate-400 font-normal">(optional)</span>
-            </label>
+            </p>
             <p className="text-xs text-slate-400">
               If this customer already has a balance before joining
             </p>
@@ -181,6 +144,7 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
               <button
                 type="button"
                 onClick={() => setBalType('none')}
+                aria-pressed={balType === 'none'}
                 className={cn(
                   'py-1.5 px-2 rounded-md text-xs font-medium transition-all',
                   balType === 'none'
@@ -193,6 +157,7 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
               <button
                 type="button"
                 onClick={() => setBalType('due')}
+                aria-pressed={balType === 'due'}
                 className={cn(
                   'py-1.5 px-2 rounded-md text-xs font-medium transition-all',
                   balType === 'due'
@@ -205,6 +170,7 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
               <button
                 type="button"
                 onClick={() => setBalType('advance')}
+                aria-pressed={balType === 'advance'}
                 className={cn(
                   'py-1.5 px-2 rounded-md text-xs font-medium transition-all',
                   balType === 'advance'
@@ -229,7 +195,10 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
                 )} />
                 <input
                   type="number"
+                  inputMode="decimal"
                   min="0"
+                  step="any"
+                  aria-label="Opening balance amount"
                   value={balAmount}
                   onChange={e => setBalAmount(e.target.value)}
                   placeholder="0"
@@ -255,17 +224,10 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
             >
               Cancel
             </Button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-lg flex items-center justify-center gap-2 transition-all disabled:opacity-60"
-            >
-              {submitting
-                ? <Loader2 className="w-4 h-4 animate-spin" />
-                : <UserPlus className="w-4 h-4" />
-              }
+            <Button type="submit" className="flex-1" disabled={submitting}>
+              {submitting ? <Loader2 className="animate-spin" /> : <UserPlus />}
               Add Customer
-            </button>
+            </Button>
           </div>
 
         </form>
