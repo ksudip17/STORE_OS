@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { assertNoError } from '@/lib/supabase/errors'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
@@ -44,17 +45,19 @@ export async function getCustomerTransactions(customerId: string) {
     .from('customers')
     .select('store_id')
     .eq('id', customerId)
-    .single()
+    .maybeSingle()
 
-  if (customerError || !customer) return []
+  assertNoError(customerError)
+  if (!customer) return []
 
-  const { data: store } = await supabase
+  const { data: store, error: storeError } = await supabase
     .from('stores')
     .select('id')
     .eq('id', customer.store_id)
     .eq('user_id', user.id)
-    .single()
+    .maybeSingle()
 
+  assertNoError(storeError)
   if (!store) return []
 
   const { data, error } = await supabase
@@ -63,7 +66,7 @@ export async function getCustomerTransactions(customerId: string) {
     .eq('customer_id', customerId)
     .order('date', { ascending: false })
 
-  if (error) { console.error(error); return [] }
+  assertNoError(error)
   return data
 }
 
@@ -74,17 +77,21 @@ export async function getTransactionsForCustomers(customerIds: string[]) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user || customerIds.length === 0) return []
 
-  const { data: customers } = await supabase
+  const { data: customers, error: customersError } = await supabase
     .from('customers')
     .select('id, store_id')
     .in('id', customerIds)
 
+  assertNoError(customersError)
+
   if (!customers?.length) return []
 
-  const { data: stores } = await supabase
+  const { data: stores, error: storesError } = await supabase
     .from('stores')
     .select('id')
     .eq('user_id', user.id)
+
+  assertNoError(storesError)
 
   const ownedStoreIds = new Set((stores ?? []).map(s => s.id))
   const safeIds = customers
@@ -99,7 +106,7 @@ export async function getTransactionsForCustomers(customerIds: string[]) {
     .in('customer_id', safeIds)
     .order('date', { ascending: false })
 
-  if (error) { console.error(error); return [] }
+  assertNoError(error)
   return data
 }
 
@@ -156,13 +163,14 @@ export async function addFullPayment(customerId: string) {
   // authoritative balance + ownership resolved from the database.
   const { supabase, storeId } = await requireCustomerOwnership(customerId)
 
-  const { data: customer } = await supabase
+  const { data: customer, error: balanceError } = await supabase
     .from('customers')
     .select('balance')
     .eq('id', customerId)
     .single()
 
-  const balance = customer?.balance ?? 0
+  assertNoError(balanceError)
+  const balance = customer.balance
   if (balance >= 0) {
     // Nothing outstanding — nothing to clear.
     revalidatePath(`/store/${storeId}`)

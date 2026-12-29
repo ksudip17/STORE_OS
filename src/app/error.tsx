@@ -6,10 +6,10 @@ import { AlertTriangle } from 'lucide-react'
 
 export default function GlobalError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string }
-  reset: () => void
+  retry: () => void
 }) {
   useEffect(() => {
     console.error('App error:', error)
@@ -36,7 +36,7 @@ export default function GlobalError({
           <Button variant="outline" onClick={() => window.location.href = '/dashboard'}>
             Go to Dashboard
           </Button>
-          <Button onClick={reset}>Try Again</Button>
+          <Button onClick={retry}>Try Again</Button>
         </div>
       </div>
     </div>
