@@ -6,6 +6,42 @@ const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 })
 
+// Nepal is UTC+5:45 all year, while the server usually runs in UTC.
+const NEPAL_OFFSET_MS = (5 * 60 + 45) * 60_000
+
+function startOfMonthInNepal(): string {
+  const now = new Date(Date.now() + NEPAL_OFFSET_MS)
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
+  return new Date(start - NEPAL_OFFSET_MS).toISOString()
+}
+
+// Totals need every transaction of the month, and Supabase returns a limited
+// number of rows per request, so read page by page until nothing is left.
+async function getMonthTotals(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  customerIds: string[]
+) {
+  const totals = { sale: 0, payment: 0 }
+  if (!customerIds.length) return totals
+
+  const since = startOfMonthInNepal()
+  for (let from = 0; ; ) {
+    const { data, error } = await supabase
+      .from('transactions')
+      .select('type, amount')
+      .in('customer_id', customerIds)
+      .gte('date', since)
+      .order('id')
+      .range(from, from + 999)
+
+    if (error) throw error
+    if (!data.length) return totals
+
+    for (const tx of data) totals[tx.type as 'sale' | 'payment'] += tx.amount
+    from += data.length
+  }
+}
+
 // --- In-memory rate limiting (per user) --------------------------------
 // A simple sliding-window limiter. For a single-instance deployment this is
 // sufficient; for multi-instance (e.g. many Vercel lambdas) replace with a
@@ -142,16 +178,7 @@ export async function POST(req: NextRequest) {
         store: stores?.find(s => s.id === c.store_id)?.name,
       }))
 
-    const now = new Date()
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
-
-    const monthlySales = (transactions ?? [])
-      .filter(tx => tx.type === 'sale' && new Date(tx.date) >= monthStart)
-      .reduce((s, tx) => s + tx.amount, 0)
-
-    const monthlyPayments = (transactions ?? [])
-      .filter(tx => tx.type === 'payment' && new Date(tx.date) >= monthStart)
-      .reduce((s, tx) => s + tx.amount, 0)
+    const monthTotals = await getMonthTotals(supabase, customerIds)
 
     const recentTransactions = (transactions ?? [])
       .slice(0, 20)
@@ -187,8 +214,8 @@ ${topDueCustomers.map(c =>
   `- ${c.name} (${c.store}): Rs. ${c.due.toLocaleString('en-NP')} due | Phone: ${c.phone || 'N/A'}`
 ).join('\n')}
 
-This month sales: Rs. ${monthlySales.toLocaleString('en-NP')}
-This month payments received: Rs. ${monthlyPayments.toLocaleString('en-NP')}
+This month sales: Rs. ${monthTotals.sale.toLocaleString('en-NP')}
+This month payments received: Rs. ${monthTotals.payment.toLocaleString('en-NP')}
 
 Recent transactions:
 ${recentTransactions.map(tx =>
