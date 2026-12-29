@@ -24,11 +24,15 @@ export default function ReverseTransactionDialog({ transaction }: { transaction:
   async function handleReverse() {
     setSaving(true)
     try {
-      await reverseTransaction(transaction.id)
+      const { error } = await reverseTransaction(transaction.id)
+      if (error) {
+        toast.error(error)
+        return
+      }
       toast.success('Entry reversed')
       setOpen(false)
     } catch {
-      toast.error('Could not reverse this entry. It may already be reversed.')
+      toast.error('Could not save. Check your connection and try again.')
     } finally {
       router.refresh()
       setSaving(false)

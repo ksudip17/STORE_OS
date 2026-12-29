@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { runAction, UserError } from '@/lib/action-result'
 import { assertNoError } from '@/lib/supabase/errors'
 import { fetchAll } from '@/lib/supabase/fetch-all'
 import { revalidatePath } from 'next/cache'
@@ -8,11 +9,11 @@ import { z } from 'zod'
 
 async function verifyStoreOwnership(storeId: string) {
   if (!z.string().uuid().safeParse(storeId).success) {
-    throw new Error('Invalid store')
+    throw new UserError('Invalid store')
   }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Not authenticated')
+  if (!user) throw new UserError('Please sign in again')
 
   const { data: store } = await supabase
     .from('stores')
@@ -21,7 +22,7 @@ async function verifyStoreOwnership(storeId: string) {
     .eq('user_id', user.id)
     .single()
 
-  if (!store) throw new Error('Store not found or access denied')
+  if (!store) throw new UserError('Store not found or access denied')
   return { supabase, user }
 }
 
@@ -53,10 +54,10 @@ export async function getStoreCustomers(storeId: string) {
 
 const createCustomerSchema = z.object({
   store_id: z.string().uuid(),
-  name: z.string().trim().min(1, 'Name is required').max(100),
-  phone: z.string().trim().max(20).optional().default(''),
-  address: z.string().trim().max(200).optional().default(''),
-  initial_balance: z.number().finite().min(-100000000).max(100000000).optional().default(0),
+  name: z.string().trim().min(1, 'Name is required').max(100, 'Name must be 100 characters or fewer'),
+  phone: z.string().trim().max(20, 'Phone must be 20 characters or fewer').optional().default(''),
+  address: z.string().trim().max(200, 'Address must be 200 characters or fewer').optional().default(''),
+  initial_balance: z.number().finite().min(-100000000, 'Opening balance is too large').max(100000000, 'Opening balance is too large').optional().default(0),
 })
 
 export async function createCustomer(formData: {
@@ -66,35 +67,37 @@ export async function createCustomer(formData: {
   address: string
   initial_balance?: number
 }) {
-  // Fix (A7): validate server-side.
-  const parsed = createCustomerSchema.safeParse(formData)
-  if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Invalid input')
-  }
-  const { store_id, name, phone, address, initial_balance } = parsed.data
+  return runAction(async () => {
+    // Fix (A7): validate server-side.
+    const parsed = createCustomerSchema.safeParse(formData)
+    if (!parsed.success) {
+      throw new UserError(parsed.error.issues[0]?.message ?? 'Invalid input')
+    }
+    const { store_id, name, phone, address, initial_balance } = parsed.data
 
-  await verifyStoreOwnership(store_id)
+    await verifyStoreOwnership(store_id)
 
-  const supabase = await createClient()
-  const { error } = await supabase.rpc('create_customer_with_opening_balance', {
-    p_store_id: store_id,
-    p_name: name,
-    p_phone: phone || null,
-    p_address: address || null,
-    p_opening_balance: initial_balance,
+    const supabase = await createClient()
+    const { error } = await supabase.rpc('create_customer_with_opening_balance', {
+      p_store_id: store_id,
+      p_name: name,
+      p_phone: phone || null,
+      p_address: address || null,
+      p_opening_balance: initial_balance,
+    })
+
+    if (error) throw error
+    revalidatePath(`/store/${store_id}`)
+    revalidatePath('/customers')
+    revalidatePath('/dashboard')
+    revalidatePath('/transactions')
   })
-
-  if (error) throw new Error(error.message)
-  revalidatePath(`/store/${store_id}`)
-  revalidatePath('/customers')
-  revalidatePath('/dashboard')
-  revalidatePath('/transactions')
 }
 
 const updateCustomerSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(100),
-  phone: z.string().trim().max(20).optional().default(''),
-  address: z.string().trim().max(200).optional().default(''),
+  name: z.string().trim().min(1, 'Name is required').max(100, 'Name must be 100 characters or fewer'),
+  phone: z.string().trim().max(20, 'Phone must be 20 characters or fewer').optional().default(''),
+  address: z.string().trim().max(200, 'Address must be 200 characters or fewer').optional().default(''),
 })
 
 export async function updateCustomer(
@@ -102,65 +105,69 @@ export async function updateCustomer(
   storeId: string,
   formData: { name: string; phone: string; address: string }
 ) {
-  // Fix (A7): validate server-side.
-  const parsed = updateCustomerSchema.safeParse(formData)
-  if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Invalid input')
-  }
+  return runAction(async () => {
+    // Fix (A7): validate server-side.
+    const parsed = updateCustomerSchema.safeParse(formData)
+    if (!parsed.success) {
+      throw new UserError(parsed.error.issues[0]?.message ?? 'Invalid input')
+    }
 
-  await verifyStoreOwnership(storeId)
+    await verifyStoreOwnership(storeId)
 
-  const supabase = await createClient()
+    const supabase = await createClient()
 
-  // Fix: verify customer belongs to this store before updating
-  const { data: customer } = await supabase
-    .from('customers')
-    .select('id')
-    .eq('id', customerId)
-    .eq('store_id', storeId)
-    .single()
+    // Fix: verify customer belongs to this store before updating
+    const { data: customer } = await supabase
+      .from('customers')
+      .select('id')
+      .eq('id', customerId)
+      .eq('store_id', storeId)
+      .single()
 
-  if (!customer) throw new Error('Customer not found in this store')
+    if (!customer) throw new UserError('Customer not found in this store')
 
-  const { error } = await supabase
-    .from('customers')
-    .update({
-      name: parsed.data.name,
-      phone: parsed.data.phone || null,
-      address: parsed.data.address || null,
-    })
-    .eq('id', customerId)
+    const { error } = await supabase
+      .from('customers')
+      .update({
+        name: parsed.data.name,
+        phone: parsed.data.phone || null,
+        address: parsed.data.address || null,
+      })
+      .eq('id', customerId)
 
-  if (error) throw new Error(error.message)
-  revalidatePath(`/store/${storeId}`)
-  revalidatePath('/customers')
+    if (error) throw error
+    revalidatePath(`/store/${storeId}`)
+    revalidatePath('/customers')
+  })
 }
 
 export async function deleteCustomer(customerId: string, storeId: string) {
-  await verifyStoreOwnership(storeId)
+  return runAction(async () => {
+    await verifyStoreOwnership(storeId)
 
-  const supabase = await createClient()
+    const supabase = await createClient()
 
-  // Fix: verify customer actually belongs to this store before deleting
-  const { data: customer } = await supabase
-    .from('customers')
-    .select('id')
-    .eq('id', customerId)
-    .eq('store_id', storeId)
-    .single()
+    // Fix: verify customer actually belongs to this store before deleting
+    const { data: customer } = await supabase
+      .from('customers')
+      .select('id')
+      .eq('id', customerId)
+      .eq('store_id', storeId)
+      .single()
 
-  if (!customer) throw new Error('Customer not found in this store')
+    if (!customer) throw new UserError('Customer not found in this store')
 
-  const { error } = await supabase
-    .from('customers')
-    .delete()
-    .eq('id', customerId)
+    const { error } = await supabase
+      .from('customers')
+      .delete()
+      .eq('id', customerId)
 
-  if (error) throw new Error(error.message)
-  revalidatePath(`/store/${storeId}`)
-  revalidatePath('/customers')
-  revalidatePath('/transactions')
-  revalidatePath('/dashboard')
+    if (error) throw error
+    revalidatePath(`/store/${storeId}`)
+    revalidatePath('/customers')
+    revalidatePath('/transactions')
+    revalidatePath('/dashboard')
+  })
 }
 
 export async function getAllCustomers() {
