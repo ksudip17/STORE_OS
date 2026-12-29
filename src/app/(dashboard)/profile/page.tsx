@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { assertNoError } from '@/lib/supabase/errors'
 import { redirect } from 'next/navigation'
 import ProfileClient from './ProfileClient'
 
@@ -7,11 +8,13 @@ export default async function ProfilePage() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/')
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from('profiles')
     .select('*')
     .eq('id', user.id)
-    .single()
+    .maybeSingle()
+
+  assertNoError(error)
 
   return <ProfileClient user={user} profile={profile} />
 }

@@ -1,24 +1,29 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { assertNoError } from '@/lib/supabase/errors'
 
 export async function getAllTransactions() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
 
-  const { data: stores } = await supabase
+  const { data: stores, error: storesError } = await supabase
     .from('stores')
     .select('id, name')
     .eq('user_id', user.id)
 
+  assertNoError(storesError)
+
   if (!stores?.length) return []
 
   // Fix: guard before .in() to prevent empty array sending all rows
-  const { data: customers } = await supabase
+  const { data: customers, error: customersError } = await supabase
     .from('customers')
     .select('id, name, phone, store_id')
     .in('store_id', stores.map(s => s.id))
+
+  assertNoError(customersError)
 
   if (!customers?.length) return []
 
@@ -28,7 +33,7 @@ export async function getAllTransactions() {
     .in('customer_id', customers.map(c => c.id))
     .order('date', { ascending: false })
 
-  if (error) { console.error(error); return [] }
+  assertNoError(error)
 
   return transactions.map(tx => ({
     ...tx,
@@ -46,34 +51,40 @@ export async function getAnalyticsData() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return null
 
-  const { data: stores } = await supabase
+  const { data: stores, error: storesError } = await supabase
     .from('stores')
     .select('id, name')
     .eq('user_id', user.id)
+
+  assertNoError(storesError)
 
   if (!stores?.length) return null
 
   const storeIds = stores.map(s => s.id)
 
   // Fix: guard every .in() query against empty arrays
-  const { data: customers } = storeIds.length
+  const { data: customers, error: customersError } = storeIds.length
     ? await supabase
         .from('customers')
         .select('id, name, balance, store_id')
         .in('store_id', storeIds)
-    : { data: [] }
+    : { data: [], error: null }
+
+  assertNoError(customersError)
 
   if (!customers?.length) return null
 
   const customerIds = customers.map(c => c.id)
 
-  const { data: transactions } = customerIds.length
+  const { data: transactions, error: transactionsError } = customerIds.length
     ? await supabase
         .from('transactions')
         .select('*')
         .in('customer_id', customerIds)
         .order('date', { ascending: true })
-    : { data: [] }
+    : { data: [], error: null }
+
+  assertNoError(transactionsError)
 
   // Build last 6 months data
   const months: {

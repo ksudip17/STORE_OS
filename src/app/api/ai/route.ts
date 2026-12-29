@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Groq from 'groq-sdk'
 import { createClient } from '@/lib/supabase/server'
+import { assertNoError } from '@/lib/supabase/errors'
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
@@ -132,31 +133,37 @@ export async function POST(req: NextRequest) {
     }
 
     // Fetch this user's data only
-    const { data: stores } = await supabase
+    const { data: stores, error: storesError } = await supabase
       .from('stores')
       .select('*')
       .eq('user_id', user.id)
 
+    assertNoError(storesError)
+
     const storeIds = stores?.map(s => s.id) ?? []
 
     // Guard .in() against empty arrays
-    const { data: customers } = storeIds.length
+    const { data: customers, error: customersError } = storeIds.length
       ? await supabase
           .from('customers')
           .select('*')
           .in('store_id', storeIds)
-      : { data: [] }
+      : { data: [], error: null }
+
+    assertNoError(customersError)
 
     const customerIds = customers?.map(c => c.id) ?? []
 
-    const { data: transactions } = customerIds.length
+    const { data: transactions, error: transactionsError } = customerIds.length
       ? await supabase
           .from('transactions')
           .select('*')
           .in('customer_id', customerIds)
           .order('date', { ascending: false })
           .limit(100)
-      : { data: [] }
+      : { data: [], error: null }
+
+    assertNoError(transactionsError)
 
     // Build context
     const totalDue = customers

@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { assertNoError } from '@/lib/supabase/errors'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import type { StoreType } from '@/lib/types'
@@ -17,7 +18,7 @@ export async function getStores() {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
-  if (error) { console.error(error); return [] }
+  assertNoError(error)
   return data
 }
 
@@ -36,7 +37,7 @@ export async function getCustomers() {
     .in('store_id', stores.map(s => s.id))
     .order('created_at', { ascending: false })
 
-  if (error) { console.error(error); return [] }
+  assertNoError(error)
   return data
 }
 

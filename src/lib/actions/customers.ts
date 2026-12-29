@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { assertNoError } from '@/lib/supabase/errors'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
@@ -28,13 +29,14 @@ export async function getStoreCustomers(storeId: string) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
 
-  const { data: store } = await supabase
+  const { data: store, error: storeError } = await supabase
     .from('stores')
     .select('id')
     .eq('id', storeId)
     .eq('user_id', user.id)
-    .single()
+    .maybeSingle()
 
+  assertNoError(storeError)
   if (!store) return []
 
   const { data, error } = await supabase
@@ -43,7 +45,7 @@ export async function getStoreCustomers(storeId: string) {
     .eq('store_id', storeId)
     .order('name', { ascending: true })
 
-  if (error) { console.error(error); return [] }
+  assertNoError(error)
   return data
 }
 
@@ -164,10 +166,12 @@ export async function getAllCustomers() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return []
 
-  const { data: stores } = await supabase
+  const { data: stores, error: storesError } = await supabase
     .from('stores')
     .select('id, name')
     .eq('user_id', user.id)
+
+  assertNoError(storesError)
 
   if (!stores?.length) return []
 
@@ -177,7 +181,7 @@ export async function getAllCustomers() {
     .in('store_id', stores.map(s => s.id))
     .order('name', { ascending: true })
 
-  if (error) { console.error(error); return [] }
+  assertNoError(error)
 
   return data.map(c => ({
     ...c,

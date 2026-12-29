@@ -3,11 +3,11 @@
 import { Button } from '@/components/ui/button'
 import { AlertTriangle } from 'lucide-react'
 
-export default function DashboardError({
-  reset,
+export default function DataError({
+  retry,
 }: {
   error: Error
-  reset: () => void
+  retry: () => void
 }) {
   return (
     <div className="flex items-center justify-center h-full p-8">
@@ -16,12 +16,12 @@ export default function DashboardError({
           <AlertTriangle className="w-6 h-6 text-red-400" />
         </div>
         <h2 className="text-base font-semibold text-slate-900 mb-1">
-          Failed to load dashboard
+          Couldn&apos;t load your data
         </h2>
         <p className="text-sm text-slate-500 mb-4">
-          Something went wrong. Please try again.
+          Your records have not been changed. Please try again.
         </p>
-        <Button size="sm" onClick={reset}>Retry</Button>
+        <Button size="sm" onClick={retry}>Retry</Button>
       </div>
     </div>
   )
