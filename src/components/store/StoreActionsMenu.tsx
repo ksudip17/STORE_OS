@@ -57,12 +57,16 @@ export default function StoreActionsMenu({ store }: { store: Store }) {
 
   async function onEdit(data: FormData) {
     try {
-      await updateStore(store.id, data)
+      const { error } = await updateStore(store.id, data)
+      if (error) {
+        toast.error(error)
+        return
+      }
       toast.success('Store updated')
       setEditOpen(false)
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message)
+    } catch {
+      toast.error('Could not save. Check your connection and try again.')
     }
   }
 
@@ -70,12 +74,17 @@ export default function StoreActionsMenu({ store }: { store: Store }) {
     if (confirmText !== store.name) return
     setDeleting(true)
     try {
-      await deleteStore(store.id)
+      const { error } = await deleteStore(store.id)
+      if (error) {
+        toast.error(error)
+        setDeleting(false)
+        return
+      }
       toast.success(`"${store.name}" deleted`)
       router.push('/dashboard')
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message)
+    } catch {
+      toast.error('Could not save. Check your connection and try again.')
       setDeleting(false)
     }
   }

@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { runAction, UserError } from '@/lib/action-result'
 import { assertNoError } from '@/lib/supabase/errors'
 import { fetchAll } from '@/lib/supabase/fetch-all'
 import { revalidatePath } from 'next/cache'
@@ -45,9 +46,9 @@ export async function getCustomers() {
 
 // Create a new store
 const storeSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required').max(50),
+  name: z.string().trim().min(1, 'Name is required').max(50, 'Name must be 50 characters or fewer'),
   type: z.enum(['Retail', 'Wholesale', 'Online', 'Service']),
-  description: z.string().trim().max(200).optional().default(''),
+  description: z.string().trim().max(200, 'Description must be 200 characters or fewer').optional().default(''),
 })
 
 export async function createStore(formData: {
@@ -55,28 +56,30 @@ export async function createStore(formData: {
   type: StoreType
   description?: string
 }) {
-  // Fix (A7): validate server-side.
-  const parsed = storeSchema.safeParse(formData)
-  if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Invalid input')
-  }
+  return runAction(async () => {
+    // Fix (A7): validate server-side.
+    const parsed = storeSchema.safeParse(formData)
+    if (!parsed.success) {
+      throw new UserError(parsed.error.issues[0]?.message ?? 'Invalid input')
+    }
 
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Not authenticated')
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new UserError('Please sign in again')
 
-  const { error } = await supabase
-    .from('stores')
-    .insert({
-      user_id: user.id,
-      name: parsed.data.name,
-      type: parsed.data.type,
-      description: parsed.data.description || null,
-    })
+    const { error } = await supabase
+      .from('stores')
+      .insert({
+        user_id: user.id,
+        name: parsed.data.name,
+        type: parsed.data.type,
+        description: parsed.data.description || null,
+      })
 
-  if (error) throw new Error(error.message)
-  revalidatePath('/dashboard')
-  revalidatePath('/stores')
+    if (error) throw error
+    revalidatePath('/dashboard')
+    revalidatePath('/stores')
+  })
 }
 
 
@@ -84,48 +87,52 @@ export async function updateStore(
   storeId: string,
   formData: { name: string; type: StoreType; description?: string }
 ) {
-  if (!z.string().uuid().safeParse(storeId).success) {
-    throw new Error('Invalid store')
-  }
-  // Fix (A7): validate server-side.
-  const parsed = storeSchema.safeParse(formData)
-  if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Invalid input')
-  }
+  return runAction(async () => {
+    if (!z.string().uuid().safeParse(storeId).success) {
+      throw new UserError('Invalid store')
+    }
+    // Fix (A7): validate server-side.
+    const parsed = storeSchema.safeParse(formData)
+    if (!parsed.success) {
+      throw new UserError(parsed.error.issues[0]?.message ?? 'Invalid input')
+    }
 
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Not authenticated')
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new UserError('Please sign in again')
 
-  const { error } = await supabase
-    .from('stores')
-    .update({
-      name: parsed.data.name,
-      type: parsed.data.type,
-      description: parsed.data.description || null,
-    })
-    .eq('id', storeId)
-    .eq('user_id', user.id)   // ownership check
+    const { error } = await supabase
+      .from('stores')
+      .update({
+        name: parsed.data.name,
+        type: parsed.data.type,
+        description: parsed.data.description || null,
+      })
+      .eq('id', storeId)
+      .eq('user_id', user.id)   // ownership check
 
-  if (error) throw new Error(error.message)
-  revalidatePath('/dashboard')
-  revalidatePath(`/store/${storeId}`)
+    if (error) throw error
+    revalidatePath('/dashboard')
+    revalidatePath(`/store/${storeId}`)
+  })
 }
 
 export async function deleteStore(storeId: string) {
-  if (!z.string().uuid().safeParse(storeId).success) {
-    throw new Error('Invalid store')
-  }
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Not authenticated')
+  return runAction(async () => {
+    if (!z.string().uuid().safeParse(storeId).success) {
+      throw new UserError('Invalid store')
+    }
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new UserError('Please sign in again')
 
-  const { error } = await supabase
-    .from('stores')
-    .delete()
-    .eq('id', storeId)
-    .eq('user_id', user.id)   // ownership check
+    const { error } = await supabase
+      .from('stores')
+      .delete()
+      .eq('id', storeId)
+      .eq('user_id', user.id)   // ownership check
 
-  if (error) throw new Error(error.message)
-  revalidatePath('/dashboard')
+    if (error) throw error
+    revalidatePath('/dashboard')
+  })
 }

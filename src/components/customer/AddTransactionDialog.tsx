@@ -62,7 +62,7 @@ export default function AddTransactionDialog({ customer, storeId }: Props) {
     }
     setSubmitting(true)
     try {
-      await addTransaction({
+      const { error } = await addTransaction({
         customer_id: customer.id,
         type: txType,
         amount: amt,
@@ -72,11 +72,15 @@ export default function AddTransactionDialog({ customer, storeId }: Props) {
         rate: rate ? parseFloat(rate) : undefined,
         storeId,
       })
+      if (error) {
+        toast.error(error)
+        return
+      }
       toast.success(txType === 'sale' ? 'Sale recorded' : 'Payment recorded')
       handleClose()
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to add transaction')
+    } catch {
+      toast.error('Could not save. Check your connection and try again.')
     } finally {
       setSubmitting(false)
     }

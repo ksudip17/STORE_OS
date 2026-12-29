@@ -53,16 +53,20 @@ export default function EditCustomerDialog({
 
   async function onSubmit(data: FormData) {
     try {
-      await updateCustomer(customer.id, storeId, {
+      const { error } = await updateCustomer(customer.id, storeId, {
         name: data.name,
         phone: data.phone || '',
         address: data.address || '',
       })
+      if (error) {
+        toast.error(error)
+        return
+      }
       toast.success('Customer updated')
       setOpen(false)
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message)
+    } catch {
+      toast.error('Could not save. Check your connection and try again.')
     }
   }
 

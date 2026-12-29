@@ -43,13 +43,17 @@ export default function DeleteCustomerDialog({ customer, storeId, onDeleted }: P
     if (!matches || deleting) return
     setDeleting(true)
     try {
-      await deleteCustomer(customer.id, storeId)
+      const { error } = await deleteCustomer(customer.id, storeId)
+      if (error) {
+        toast.error(error)
+        return
+      }
       toast.success(`"${customer.name}" deleted`)
       setOpen(false)
       onDeleted()
       router.refresh()
     } catch {
-      toast.error('Could not delete the customer. Please try again.')
+      toast.error('Could not save. Check your connection and try again.')
     } finally {
       setDeleting(false)
     }

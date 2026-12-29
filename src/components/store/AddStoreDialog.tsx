@@ -43,13 +43,17 @@ export default function AddStoreDialog() {
 
   async function onSubmit(data: FormData) {
     try {
-      await createStore(data)
+      const { error } = await createStore(data)
+      if (error) {
+        toast.error(error)
+        return
+      }
       toast.success(`"${data.name}" store created!`)
       reset()
       setOpen(false)
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to create store')
+    } catch {
+      toast.error('Could not save. Check your connection and try again.')
     }
   }
 

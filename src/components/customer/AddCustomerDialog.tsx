@@ -49,18 +49,22 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
         balType === 'due' ? -amount :
         balType === 'advance' ? amount : 0
 
-      await createCustomer({
+      const { error } = await createCustomer({
         store_id: storeId,
         name: name.trim(),
         phone: phone.trim(),
         address: address.trim(),
         initial_balance: initialBalance,
       })
+      if (error) {
+        toast.error(error)
+        return
+      }
       toast.success(name + ' added successfully!')
       handleClose()
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to add customer')
+    } catch {
+      toast.error('Could not save. Check your connection and try again.')
     } finally {
       setSubmitting(false)
     }

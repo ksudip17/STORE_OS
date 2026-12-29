@@ -44,11 +44,15 @@ export default function CustomerPanel({
   async function handleFullPay() {
     setPaying(true)
     try {
-      await addFullPayment(customer.id)
+      const { error } = await addFullPayment(customer.id)
+      if (error) {
+        toast.error(error)
+        return
+      }
       toast.success('Balance cleared!')
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message)
+    } catch {
+      toast.error('Could not save. Check your connection and try again.')
     } finally {
       setPaying(false)
     }
