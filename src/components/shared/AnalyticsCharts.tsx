@@ -13,7 +13,7 @@ import {
   Cell,
   Legend,
 } from 'recharts'
-import { formatCurrencyShort } from '@/lib/utils'
+import { formatCurrency, formatCurrencyShort } from '@/lib/utils'
 
 interface MonthlyData {
   month: string
@@ -47,7 +47,7 @@ function CurrencyTooltip({ active, payload, label }: any) {
       <p className="font-medium text-slate-700 mb-1">{label}</p>
       {payload.map((p: any) => (
         <p key={p.name} style={{ color: p.color }}>
-          {p.name}: ₹{p.value.toLocaleString('en-IN')}
+          {p.name}: {formatCurrency(p.value)}
         </p>
       ))}
     </div>
@@ -134,7 +134,7 @@ export function TopDueChart({ data }: { data: TopDue[] }) {
             width={80}
           />
           <Tooltip
-            formatter={(v: any) => [`₹${Number(v).toLocaleString('en-IN')}`, 'Due']}
+            formatter={(v: any) => [formatCurrency(Number(v)), 'Due']}
             contentStyle={{
               fontSize: 12,
               borderRadius: 8,

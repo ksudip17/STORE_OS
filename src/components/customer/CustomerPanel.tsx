@@ -179,7 +179,7 @@ export default function CustomerPanel({
                     </p>
                     {tx.product && tx.quantity && tx.rate && (
                       <p className="text-xs text-slate-400">
-                        {tx.quantity} × ₹{tx.rate}
+                        {tx.quantity} × Rs. {tx.rate}
                       </p>
                     )}
                     <p className="text-xs text-slate-400 mt-0.5">
