@@ -32,6 +32,7 @@ async function getMonthTotals(
       .select('type, amount')
       .in('customer_id', customerIds)
       .gte('date', since)
+      .eq('is_opening', false)
       .order('id')
       .range(from, from + 999)
 
@@ -159,6 +160,7 @@ export async function POST(req: NextRequest) {
           .from('transactions')
           .select('*')
           .in('customer_id', customerIds)
+          .eq('is_opening', false)
           .order('date', { ascending: false })
           .limit(100)
       : { data: [], error: null }

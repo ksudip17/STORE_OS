@@ -74,20 +74,19 @@ export async function createCustomer(formData: {
   await verifyStoreOwnership(store_id)
 
   const supabase = await createClient()
-  const { error } = await supabase
-    .from('customers')
-    .insert({
-      store_id,
-      name,
-      phone: phone || null,
-      address: address || null,
-      balance: initial_balance,
-    })
+  const { error } = await supabase.rpc('create_customer_with_opening_balance', {
+    p_store_id: store_id,
+    p_name: name,
+    p_phone: phone || null,
+    p_address: address || null,
+    p_opening_balance: initial_balance,
+  })
 
   if (error) throw new Error(error.message)
   revalidatePath(`/store/${store_id}`)
   revalidatePath('/customers')
   revalidatePath('/dashboard')
+  revalidatePath('/transactions')
 }
 
 const updateCustomerSchema = z.object({

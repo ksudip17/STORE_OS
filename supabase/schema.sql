@@ -41,7 +41,8 @@ create table public.transactions (
   product     text check (char_length(product) <= 150),
   quantity    numeric(12,2) check (quantity >= 0),
   rate        numeric(12,2) check (rate >= 0),
-  date        timestamptz not null default now()
+  date        timestamptz not null default now(),
+  is_opening  boolean not null default false
 );
 
 create index on public.stores (user_id);
@@ -62,6 +63,43 @@ end $$;
 create trigger transactions_update_balance
   after insert on public.transactions
   for each row execute function public.update_customer_balance();
+
+-- Customer with opening balance ---------------------------------------------
+
+-- Creates the customer and the opening entry together, or neither.
+-- Runs as the caller, so row level security still applies.
+create or replace function public.create_customer_with_opening_balance(
+  p_store_id uuid,
+  p_name text,
+  p_phone text,
+  p_address text,
+  p_opening_balance numeric
+) returns void
+language plpgsql security invoker set search_path = '' as $$
+declare
+  v_customer_id uuid;
+begin
+  insert into public.customers (store_id, name, phone, address, balance)
+  values (p_store_id, p_name, p_phone, p_address, 0)
+  returning id into v_customer_id;
+
+  -- The balance trigger applies the amount. Negative = due, positive = advance.
+  if p_opening_balance <> 0 then
+    insert into public.transactions (customer_id, type, amount, description, is_opening)
+    values (
+      v_customer_id,
+      case when p_opening_balance < 0 then 'sale' else 'payment' end,
+      abs(p_opening_balance),
+      'Opening balance',
+      true
+    );
+  end if;
+end $$;
+
+revoke execute on function public.create_customer_with_opening_balance(uuid, text, text, text, numeric)
+  from public, anon;
+grant execute on function public.create_customer_with_opening_balance(uuid, text, text, text, numeric)
+  to authenticated;
 
 -- Profile row for every new sign-up ------------------------------------------
 

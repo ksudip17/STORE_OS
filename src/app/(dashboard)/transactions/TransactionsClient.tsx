@@ -36,6 +36,7 @@ interface Transaction {
   quantity: number | null
   rate: number | null
   date: string
+  is_opening: boolean
 }
 
 interface Analytics {
@@ -60,11 +61,11 @@ export default function TransactionsClient({ transactions, analytics }: Props) {
   const [sortDir, setSortDir]     = useState<SortDir>('desc')
 
   const totalSales = transactions
-    .filter(t => t.type === 'sale')
+    .filter(t => t.type === 'sale' && !t.is_opening)
     .reduce((s, t) => s + t.amount, 0)
 
   const totalPayments = transactions
-    .filter(t => t.type === 'payment')
+    .filter(t => t.type === 'payment' && !t.is_opening)
     .reduce((s, t) => s + t.amount, 0)
 
   const filtered = useMemo(() => {

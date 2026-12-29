@@ -38,6 +38,7 @@ export interface Transaction {
   quantity: number | null
   rate: number | null
   date: string
+  is_opening: boolean
 }
 
 // Extended types with joined data
