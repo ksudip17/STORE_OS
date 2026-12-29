@@ -25,7 +25,7 @@ export default function StoreCard({ store, customers }: Props) {
     .reduce((sum, c) => sum + c.balance, 0)
 
   return (
-    <Link href={`/store/${store.id}`}>
+    <Link href={`/store/${store.id}`} className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 hover:border-blue-300 dark:hover:border-blue-800 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer group">
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
@@ -48,7 +48,7 @@ export default function StoreCard({ store, customers }: Props) {
         {/* Stats */}
         <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 mb-3">
           <Users className="w-3.5 h-3.5 text-blue-500" />
-          <span>{customers.length} customers</span>
+          <span>{customers.length} customer{customers.length !== 1 ? 's' : ''}</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">

@@ -15,10 +15,12 @@ export default function CustomerRow({ customer, isSelected, onClick }: Props) {
   const isClear   = customer.balance === 0
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
+      aria-pressed={isSelected}
       className={cn(
-        'flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors border-b border-slate-100 dark:border-slate-800 last:border-0',
+        'flex w-full items-center gap-3 px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring border-b border-slate-100 dark:border-slate-800 last:border-0',
         isSelected ? 'bg-blue-50 dark:bg-blue-950/50' : 'hover:bg-slate-50 dark:hover:bg-slate-800'
       )}
     >
@@ -29,17 +31,17 @@ export default function CustomerRow({ customer, isSelected, onClick }: Props) {
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
+        <p className="block text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
           {customer.name}
         </p>
-        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+        <p className="block text-xs text-slate-500 dark:text-slate-400 truncate">
           {customer.phone || 'No phone'}
         </p>
       </div>
 
       <div className="text-right shrink-0">
         <p className={cn(
-          'text-sm font-semibold',
+          'block text-sm font-semibold',
           isDue     && 'text-red-500',
           isAdvance && 'text-green-500',
           // Fix: text-slate-500 dark:text-slate-400 instead of text-slate-400 — passes WCAG AA
@@ -56,6 +58,6 @@ export default function CustomerRow({ customer, isSelected, onClick }: Props) {
           {isDue ? 'Due' : isAdvance ? 'Advance' : 'Clear'}
         </span>
       </div>
-    </div>
+    </button>
   )
 }

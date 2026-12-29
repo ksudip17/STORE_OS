@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import { format } from 'date-fns'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 import { cn, formatCurrency, getInitials } from '@/lib/utils'
 import {
   MonthlyBarChart,
@@ -247,6 +249,23 @@ export default function TransactionsClient({ transactions, analytics }: Props) {
               <div className="flex flex-col items-center justify-center py-24">
                 <ArrowLeftRight className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-3" />
                 <p className="text-slate-500 dark:text-slate-400 font-medium">No transactions found</p>
+                {transactions.length === 0 ? (
+                  <>
+                    <p className="text-slate-400 text-sm mt-1 mb-4">Record a sale or payment from a customer</p>
+                    <Button size="sm" asChild>
+                      <Link href="/customers">Go to customers</Link>
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-4"
+                    onClick={() => { setSearch(''); setFilter('all') }}
+                  >
+                    Clear filters
+                  </Button>
+                )}
               </div>
             ) : (
               <>

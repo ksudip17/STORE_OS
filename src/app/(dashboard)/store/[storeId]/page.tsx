@@ -8,10 +8,13 @@ import { z } from 'zod'
 
 interface Props {
   params: Promise<{ storeId: string }>
+  searchParams: Promise<{ customer?: string }>
 }
 
-export default async function StoreDetailPage({ params }: Props) {
+export default async function StoreDetailPage({ params, searchParams }: Props) {
   const { storeId } = await params
+  // Only used to pre-select a row; an unknown ID selects nothing
+  const { customer } = await searchParams
   // A malformed ID is a missing page, not a database failure
   if (!z.string().uuid().safeParse(storeId).success) notFound()
 
@@ -50,6 +53,7 @@ export default async function StoreDetailPage({ params }: Props) {
       store={store}
       customers={customers}
       transactionsByCustomer={transactionsByCustomer}
+      initialCustomerId={customer}
     />
   )
 }
