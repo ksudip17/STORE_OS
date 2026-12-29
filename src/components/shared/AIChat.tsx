@@ -210,7 +210,7 @@ export default function AIChat() {
             </button>
           </div>
           <p className="text-xs text-slate-400 text-center mt-1.5">
-            Powered by Groq · Your data stays private
+            Your store and customer data is sent to Groq to answer
           </p>
         </div>
       </div>
