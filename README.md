@@ -159,7 +159,7 @@ sequenceDiagram
 
 `POST /api/ai` needs a signed-in user. It builds a summary from that user's data and sends it to Groq.
 
-- **What is sent to Groq:** the owner's email, store names, customer names, phone numbers, balances and recent transactions.
+- **What is sent to Groq:** store names and types, customer names, balances, totals and recent transactions. Phone numbers, addresses and the owner's email are not sent.
 - Limits: 10 requests per user per minute, and 2,000 characters per message.
 - The rate limit is kept in memory, so it applies per server instance.
 
