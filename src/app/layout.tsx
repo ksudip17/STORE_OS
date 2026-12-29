@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist } from 'next/font/google'
-import { Toaster } from 'sonner'
+import { ThemedToaster } from '@/components/shared/Theme'
+import { themeScript } from '@/lib/theme'
 import './globals.css'
 
 const geist = Geist({ subsets: ['latin'] })
@@ -20,9 +21,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className={geist.className}>
         {children}
-        <Toaster position="bottom-right" richColors />
+        <ThemedToaster />
       </body>
     </html>
   )

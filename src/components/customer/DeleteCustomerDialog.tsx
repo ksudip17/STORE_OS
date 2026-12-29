@@ -65,17 +65,17 @@ export default function DeleteCustomerDialog({ customer, storeId, onDeleted }: P
         <button
           aria-label="Delete customer"
           title="Delete customer"
-          className="p-1.5 rounded-lg hover:bg-red-50 transition-colors"
+          className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/50 transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5 text-slate-400" />
         </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-red-600">Delete Customer</DialogTitle>
+          <DialogTitle className="text-red-600 dark:text-red-400">Delete Customer</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleDelete} className="space-y-4 mt-2">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
+          <div className="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-lg p-3 text-sm text-red-700 dark:text-red-300">
             <p>
               This permanently deletes {customer.name} and all their transaction
               history. It cannot be undone.

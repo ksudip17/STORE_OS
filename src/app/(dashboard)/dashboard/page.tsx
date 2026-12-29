@@ -63,7 +63,7 @@ export default async function DashboardPage() {
 
         {/* Stores */}
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 mb-3 sm:mb-4">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3 sm:mb-4">
             My Stores
           </h2>
           {stores.length === 0 ? (

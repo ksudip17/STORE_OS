@@ -72,19 +72,19 @@ export default function AIChat() {
 
       {/* Chat panel — full screen on mobile, floating on desktop */}
       <div className={cn(
-        'fixed z-50 bg-white flex flex-col overflow-hidden',
+        'fixed z-50 bg-white dark:bg-slate-900 flex flex-col overflow-hidden',
         'transition-all duration-200 origin-bottom-right',
         // Mobile: full screen
         'inset-0',
         // Desktop: floating panel
-        'sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[380px] sm:h-[560px] sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-xl',
+        'sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[380px] sm:h-[560px] sm:rounded-2xl sm:border sm:border-slate-200 dark:sm:border-slate-800 sm:shadow-xl',
         open
           ? 'opacity-100 scale-100'
           : 'opacity-0 scale-95 pointer-events-none'
       )}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-blue-600 to-blue-500 shrink-0">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-blue-600 to-blue-500 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
               <Sparkles className="w-3.5 h-3.5 text-white" />
@@ -125,18 +125,18 @@ export default function AIChat() {
             >
               <div className={cn(
                 'w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5',
-                msg.role === 'user' ? 'bg-blue-100' : 'bg-slate-100'
+                msg.role === 'user' ? 'bg-blue-100 dark:bg-blue-900/50' : 'bg-slate-100 dark:bg-slate-800'
               )}>
                 {msg.role === 'user'
-                  ? <User className="w-3 h-3 text-blue-600" />
-                  : <Bot className="w-3 h-3 text-slate-500" />
+                  ? <User className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                  : <Bot className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                 }
               </div>
               <div className={cn(
                 'max-w-[85%] rounded-2xl px-3.5 py-2.5',
                 msg.role === 'user'
                   ? 'bg-blue-600 text-white rounded-tr-sm'
-                  : 'bg-slate-100 text-slate-800 rounded-tl-sm'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-tl-sm'
               )}>
                 {msg.isLoading ? (
                   <div className="flex items-center gap-1.5 py-0.5">
@@ -169,7 +169,7 @@ export default function AIChat() {
                   <button
                     key={s}
                     onClick={() => sendMessage(s)}
-                    className="text-xs px-2.5 py-1.5 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors border border-blue-100"
+                    className="text-xs px-2.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors border border-blue-100 dark:border-blue-900"
                   >
                     {s}
                   </button>
@@ -181,8 +181,8 @@ export default function AIChat() {
         </div>
 
         {/* Input */}
-        <div className="px-3 py-3 border-t border-slate-100 shrink-0">
-          <div className="flex items-center gap-2 bg-slate-50 rounded-xl border border-slate-200 px-3 py-2 focus-within:border-blue-300 focus-within:ring-1 focus-within:ring-blue-200 transition-all">
+        <div className="px-3 py-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
+          <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 focus-within:border-blue-300 dark:focus-within:border-blue-800 focus-within:ring-1 focus-within:ring-blue-200 dark:focus-within:ring-blue-900 transition-all">
             <input
               ref={inputRef}
               type="text"
@@ -191,7 +191,7 @@ export default function AIChat() {
               onKeyDown={handleKeyDown}
               placeholder="Ask about your business..."
               disabled={isLoading}
-              className="flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none disabled:opacity-50"
+              className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none disabled:opacity-50"
             />
             <button
               onClick={handleSend}
@@ -200,7 +200,7 @@ export default function AIChat() {
                 'w-7 h-7 rounded-lg flex items-center justify-center transition-all shrink-0',
                 input.trim() && !isLoading
                   ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  : 'bg-slate-200 dark:bg-slate-700 text-slate-400 cursor-not-allowed'
               )}
             >
               {isLoading

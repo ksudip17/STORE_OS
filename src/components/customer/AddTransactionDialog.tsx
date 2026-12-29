@@ -96,7 +96,7 @@ export default function AddTransactionDialog({ customer, storeId }: Props) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <div className="mb-4">
-          <DialogTitle className="text-base font-semibold text-slate-900">
+          <DialogTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
             New Transaction
           </DialogTitle>
           <p className="text-xs text-slate-400 mt-0.5">{customer.name}</p>
@@ -105,14 +105,14 @@ export default function AddTransactionDialog({ customer, storeId }: Props) {
           <button
             type="button"
             onClick={() => handleTypeChange('sale')}
-            className={cn('py-2 rounded-lg text-sm font-medium border transition-all', txType === 'sale' ? 'bg-red-50 text-red-600 border-red-200' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100')}
+            className={cn('py-2 rounded-lg text-sm font-medium border transition-all', txType === 'sale' ? 'bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 border-red-200 dark:border-red-900' : 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800')}
           >
             Sale (adds due)
           </button>
           <button
             type="button"
             onClick={() => handleTypeChange('payment')}
-            className={cn('py-2 rounded-lg text-sm font-medium border transition-all', txType === 'payment' ? 'bg-green-50 text-green-600 border-green-200' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100')}
+            className={cn('py-2 rounded-lg text-sm font-medium border transition-all', txType === 'payment' ? 'bg-green-50 dark:bg-green-950/50 text-green-600 dark:text-green-400 border-green-200 dark:border-green-900' : 'bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800')}
           >
             Payment (clears due)
           </button>
@@ -121,42 +121,42 @@ export default function AddTransactionDialog({ customer, storeId }: Props) {
           {txType === 'sale' && (
             <>
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-500">Product</label>
+                <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Product</label>
                 <input
                   value={product}
                   onChange={e => setProduct(e.target.value)}
                   placeholder="e.g. Rice, Sugar..."
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-400"
+                  className="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-500">Quantity</label>
+                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Quantity</label>
                   <input
                     type="number"
                     value={quantity}
                     onChange={e => setQuantity(e.target.value)}
                     placeholder="0"
                     min="0"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-400"
+                    className="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-slate-500">Rate (Rs.)</label>
+                  <label className="text-xs font-medium text-slate-500 dark:text-slate-400">Rate (Rs.)</label>
                   <input
                     type="number"
                     value={rate}
                     onChange={e => setRate(e.target.value)}
                     placeholder="0"
                     min="0"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-400"
+                    className="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
                   />
                 </div>
               </div>
             </>
           )}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-500">
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Amount (Rs.)
               {txType === 'sale' && <span className="text-slate-400 font-normal ml-1">(auto-calculated)</span>}
             </label>
@@ -166,18 +166,18 @@ export default function AddTransactionDialog({ customer, storeId }: Props) {
               onChange={e => setAmount(e.target.value)}
               placeholder="0"
               min="0"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-400"
+              className="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
             />
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-500">
+            <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Note <span className="text-slate-400 font-normal">(optional)</span>
             </label>
             <input
               value={description}
               onChange={e => setDescription(e.target.value)}
               placeholder="Optional note"
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-400"
+              className="w-full bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
             />
           </div>
           <div className="flex gap-2 pt-1">

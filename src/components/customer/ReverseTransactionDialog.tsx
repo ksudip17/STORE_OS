@@ -50,7 +50,7 @@ export default function ReverseTransactionDialog({ transaction }: { transaction:
         <DialogHeader>
           <DialogTitle>Reverse this entry?</DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-slate-600 dark:text-slate-300">
           This adds an opposite entry that cancels the {transaction.type} of{' '}
           <span className="font-semibold">{formatCurrency(transaction.amount)}</span>.
           Both stay in the history. A reversal cannot itself be reversed.

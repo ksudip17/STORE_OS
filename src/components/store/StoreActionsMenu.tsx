@@ -93,7 +93,7 @@ export default function StoreActionsMenu({ store }: { store: Store }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors">
+          <button className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
             <MoreVertical className="w-4 h-4 text-slate-400" />
           </button>
         </DropdownMenuTrigger>
@@ -105,7 +105,7 @@ export default function StoreActionsMenu({ store }: { store: Store }) {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => setDeleteOpen(true)}
-            className="text-red-500 focus:text-red-500 focus:bg-red-50"
+            className="text-red-500 focus:text-red-500 focus:bg-red-50 dark:focus:bg-red-950/50"
           >
             <Trash2 className="w-3.5 h-3.5 mr-2" />
             Delete Store
@@ -131,7 +131,7 @@ export default function StoreActionsMenu({ store }: { store: Store }) {
               <Label>Type</Label>
               <select
                 {...register('type')}
-                className="w-full h-9 px-3 rounded-md border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-9 px-3 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option>Retail</option>
                 <option>Wholesale</option>
@@ -160,14 +160,14 @@ export default function StoreActionsMenu({ store }: { store: Store }) {
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-red-600">Delete Store</DialogTitle>
+            <DialogTitle className="text-red-600 dark:text-red-400">Delete Store</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-2">
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-sm text-red-700 font-medium mb-1">
+            <div className="bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-lg p-3">
+              <p className="text-sm text-red-700 dark:text-red-300 font-medium mb-1">
                 This will permanently delete:
               </p>
-              <ul className="text-sm text-red-600 space-y-0.5 list-disc list-inside">
+              <ul className="text-sm text-red-600 dark:text-red-400 space-y-0.5 list-disc list-inside">
                 <li>The store "{store.name}"</li>
                 <li>All customers in this store</li>
                 <li>All transaction history</li>

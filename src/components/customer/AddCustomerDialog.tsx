@@ -106,21 +106,21 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
 
           {/* Name */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Full Name
             </label>
             <div className={cn(
-              'flex items-center gap-2.5 bg-slate-50 border rounded-lg px-3 py-2.5 transition-colors',
+              'flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/60 border rounded-lg px-3 py-2.5 transition-colors',
               nameError
-                ? 'border-red-300'
-                : 'border-slate-200 focus-within:border-blue-400'
+                ? 'border-red-300 dark:border-red-800'
+                : 'border-slate-200 dark:border-slate-800 focus-within:border-blue-400'
             )}>
               <User className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="e.g. Samir Thapa"
-                className="flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
               />
             </div>
             {nameError && (
@@ -130,22 +130,22 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
 
           {/* Phone */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Phone{' '}
               <span className="text-slate-400 font-normal">(optional)</span>
             </label>
             <div className="flex gap-2">
-              <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-3 py-2.5 shrink-0">
+              <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 shrink-0">
                 <span className="text-sm">🇳🇵</span>
-                <span className="text-sm text-slate-600 font-medium">+977</span>
+                <span className="text-sm text-slate-600 dark:text-slate-300 font-medium">+977</span>
               </div>
-              <div className="flex-1 flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 focus-within:border-blue-400 transition-colors">
+              <div className="flex-1 flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 focus-within:border-blue-400 transition-colors">
                 <Phone className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
                   value={phone}
                   onChange={e => setPhone(e.target.value)}
                   placeholder="98XXXXXXXX"
-                  className="flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                  className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -153,39 +153,39 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
 
           {/* Address */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Address{' '}
               <span className="text-slate-400 font-normal">(optional)</span>
             </label>
-            <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5 focus-within:border-blue-400 transition-colors">
+            <div className="flex items-center gap-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2.5 focus-within:border-blue-400 transition-colors">
               <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
               <input
                 value={address}
                 onChange={e => setAddress(e.target.value)}
                 placeholder="e.g. Thamel, Kathmandu"
-                className="flex-1 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                className="flex-1 bg-transparent text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
               />
             </div>
           </div>
 
           {/* Opening balance */}
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-slate-600">
+            <label className="text-xs font-medium text-slate-600 dark:text-slate-300">
               Opening Balance{' '}
               <span className="text-slate-400 font-normal">(optional)</span>
             </label>
             <p className="text-xs text-slate-400">
               If this customer already has a balance before joining
             </p>
-            <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-lg">
+            <div className="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
               <button
                 type="button"
                 onClick={() => setBalType('none')}
                 className={cn(
                   'py-1.5 px-2 rounded-md text-xs font-medium transition-all',
                   balType === 'none'
-                    ? 'bg-white text-slate-700 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'
+                    ? 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
                 )}
               >
                 Fresh Start
@@ -197,7 +197,7 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
                   'py-1.5 px-2 rounded-md text-xs font-medium transition-all',
                   balType === 'due'
                     ? 'bg-red-500 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
                 )}
               >
                 Has Due
@@ -209,7 +209,7 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
                   'py-1.5 px-2 rounded-md text-xs font-medium transition-all',
                   balType === 'advance'
                     ? 'bg-green-500 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700'
+                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
                 )}
               >
                 Has Advance
@@ -220,8 +220,8 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
               <div className={cn(
                 'flex items-center gap-2.5 border rounded-lg px-3 py-2.5',
                 balType === 'due'
-                  ? 'bg-red-50 border-red-200'
-                  : 'bg-green-50 border-green-200'
+                  ? 'bg-red-50 dark:bg-red-950/50 border-red-200 dark:border-red-900'
+                  : 'bg-green-50 dark:bg-green-950/50 border-green-200 dark:border-green-900'
               )}>
                 <Wallet className={cn(
                   'w-4 h-4 shrink-0',
@@ -233,7 +233,7 @@ export default function AddCustomerDialog({ storeId }: { storeId: string }) {
                   value={balAmount}
                   onChange={e => setBalAmount(e.target.value)}
                   placeholder="0"
-                  className="flex-1 bg-transparent text-sm placeholder:text-slate-400 focus:outline-none font-medium"
+                  className="flex-1 bg-transparent text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none font-medium"
                 />
                 <span className={cn(
                   'text-xs font-medium shrink-0',

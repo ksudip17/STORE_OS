@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { cn, getInitials } from '@/lib/utils'
+import { ThemeToggle } from '@/components/shared/Theme'
 import {
   LayoutDashboard,
   Store,
@@ -51,13 +52,13 @@ function SidebarContent({
   return (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="px-4 py-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+      <div className="px-4 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center shrink-0">
             <Store className="w-4 h-4 text-white" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-900">StoreOS</p>
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">StoreOS</p>
             <p className="text-xs text-slate-400">Management</p>
           </div>
         </div>
@@ -65,9 +66,9 @@ function SidebarContent({
           <button
             onClick={onClose}
             aria-label="Close menu"
-            className="p-1.5 rounded-lg hover:bg-slate-100 lg:hidden"
+            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
           >
-            <X className="w-4 h-4 text-slate-500" />
+            <X className="w-4 h-4 text-slate-500 dark:text-slate-400" />
           </button>
         )}
       </div>
@@ -89,15 +90,15 @@ function SidebarContent({
               className={cn(
                 'flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-sm transition-all group',
                 isActive
-                  ? 'bg-blue-50 text-blue-600 font-medium'
-                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+                  ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-medium'
+                  : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
               )}
             >
               <item.icon className={cn(
                 'w-4 h-4 shrink-0',
                 isActive
-                  ? 'text-blue-600'
-                  : 'text-slate-400 group-hover:text-slate-600'
+                  ? 'text-blue-600 dark:text-blue-400'
+                  : 'text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300'
               )} />
               {item.label}
               {isActive && (
@@ -109,7 +110,8 @@ function SidebarContent({
       </nav>
 
       {/* User footer */}
-      <div className="px-3 py-4 border-t border-slate-100 shrink-0">
+      <div className="px-3 py-4 border-t border-slate-100 dark:border-slate-800 shrink-0">
+        <ThemeToggle className="flex w-full mb-2" />
         <div className="flex items-center gap-2.5 px-2 py-2 rounded-lg">
           {avatarUrl ? (
             <img
@@ -118,14 +120,14 @@ function SidebarContent({
               className="w-7 h-7 rounded-full shrink-0"
             />
           ) : (
-            <div className="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-              <span className="text-xs font-medium text-blue-600">
+            <div className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center shrink-0">
+              <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
                 {initials}
               </span>
             </div>
           )}
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-slate-900 truncate">
+            <p className="text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
               {displayName}
             </p>
             <p className="text-xs text-slate-400 truncate">{user.email}</p>
@@ -133,10 +135,10 @@ function SidebarContent({
           <button
             onClick={handleSignOut}
             aria-label="Sign out"
-            className="p-1.5 rounded-lg hover:bg-slate-100 transition-colors shrink-0"
+            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
             title="Sign out"
           >
-            <LogOut className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600" />
+            <LogOut className="w-3.5 h-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300" />
           </button>
         </div>
       </div>
@@ -152,10 +154,10 @@ export default function Sidebar({ user }: { user: User }) {
       {/* Mobile hamburger */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed top-3 left-3 z-50 p-2 bg-white rounded-lg border border-slate-200 shadow-sm"
+        className="lg:hidden fixed top-3 left-3 z-50 p-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm"
         aria-label="Open menu"
       >
-        <Menu className="w-4 h-4 text-slate-600" />
+        <Menu className="w-4 h-4 text-slate-600 dark:text-slate-300" />
       </button>
 
       {/* Mobile overlay */}
@@ -168,14 +170,14 @@ export default function Sidebar({ user }: { user: User }) {
 
       {/* Mobile drawer */}
       <aside className={cn(
-        'lg:hidden fixed left-0 top-0 h-full w-64 bg-white z-50 shadow-xl transition-transform duration-200',
+        'lg:hidden fixed left-0 top-0 h-full w-64 bg-white dark:bg-slate-900 z-50 shadow-xl transition-transform duration-200',
         mobileOpen ? 'translate-x-0' : '-translate-x-full'
       )}>
         <SidebarContent user={user} onClose={() => setMobileOpen(false)} />
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex w-56 bg-white border-r border-slate-200 flex-col shrink-0 h-full">
+      <aside className="hidden lg:flex w-56 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col shrink-0 h-full">
         <SidebarContent user={user} />
       </aside>
     </>
