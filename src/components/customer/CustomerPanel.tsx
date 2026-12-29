@@ -1,17 +1,12 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
-import { toast } from 'sonner'
 import { formatCurrency, getInitials, cn } from '@/lib/utils'
-import { addFullPayment } from '@/lib/actions/transactions'
+import FullPayDialog from './FullPayDialog'
 import AddTransactionDialog from './AddTransactionDialog'
-import { Phone, MapPin, Loader2, X } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Phone, MapPin, X } from 'lucide-react'
 import type { Customer, Transaction, Store } from '@/lib/types'
 import { format } from 'date-fns'
 import DownloadPDFButton from './CustomerPDF'
-import { Pencil } from 'lucide-react'
 import EditCustomerDialog from './EditCustomerDialog'
 import DeleteCustomerDialog from './DeleteCustomerDialog'
 import ReverseTransactionDialog from './ReverseTransactionDialog'
@@ -34,29 +29,9 @@ export default function CustomerPanel({
   store,          
   onClose,
 }: Props) {
-  const router = useRouter()
-  const [paying, setPaying] = useState(false)
-
   const isDue     = customer.balance < 0
   const isAdvance = customer.balance > 0
   const reversed  = reversedIds(transactions)
-
-  async function handleFullPay() {
-    setPaying(true)
-    try {
-      const { error } = await addFullPayment(customer.id)
-      if (error) {
-        toast.error(error)
-        return
-      }
-      toast.success('Balance cleared!')
-      router.refresh()
-    } catch {
-      toast.error('Could not save. Check your connection and try again.')
-    } finally {
-      setPaying(false)
-    }
-  }
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800">
@@ -132,20 +107,7 @@ export default function CustomerPanel({
         {/* Action buttons */}
         <div className="space-y-2">
   <AddTransactionDialog customer={customer} storeId={storeId} />
-  {isDue && (
-    <Button
-      onClick={handleFullPay}
-      disabled={paying}
-      variant="outline"
-      size="sm"
-      className="w-full border-green-200 dark:border-green-900 text-green-600 dark:text-green-400 hover:bg-green-50 dark:hover:bg-green-950/50"
-    >
-      {paying
-        ? <Loader2 className="w-4 h-4 animate-spin mr-2" />
-        : null}
-      Full Pay — Clear Balance
-    </Button>
-  )}
+  {isDue && <FullPayDialog customer={customer} />}
   {/* PDF export — needs store prop */}
   <DownloadPDFButton
     customer={customer}
