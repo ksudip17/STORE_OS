@@ -26,7 +26,7 @@ create table public.customers (
   id         uuid primary key default gen_random_uuid(),
   store_id   uuid not null references public.stores (id) on delete cascade,
   name       text not null check (char_length(trim(name)) between 1 and 100),
-  phone      text check (char_length(phone) <= 15),
+  phone      text check (char_length(phone) <= 20),
   address    text check (char_length(address) <= 200),
   balance    numeric(12,2) not null default 0,
   created_at timestamptz not null default now()
@@ -37,8 +37,8 @@ create table public.transactions (
   customer_id uuid not null references public.customers (id) on delete cascade,
   type        text not null check (type in ('sale', 'payment')),
   amount      numeric(12,2) not null check (amount > 0),
-  description text check (char_length(description) <= 200),
-  product     text check (char_length(product) <= 100),
+  description text check (char_length(description) <= 300),
+  product     text check (char_length(product) <= 150),
   quantity    numeric(12,2) check (quantity >= 0),
   rate        numeric(12,2) check (rate >= 0),
   date        timestamptz not null default now()
