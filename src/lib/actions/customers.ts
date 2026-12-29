@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { assertNoError } from '@/lib/supabase/errors'
+import { fetchAll } from '@/lib/supabase/fetch-all'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 
@@ -39,14 +40,15 @@ export async function getStoreCustomers(storeId: string) {
   assertNoError(storeError)
   if (!store) return []
 
-  const { data, error } = await supabase
-    .from('customers')
-    .select('*')
-    .eq('store_id', storeId)
-    .order('name', { ascending: true })
-
-  assertNoError(error)
-  return data
+  return fetchAll((from, to) =>
+    supabase
+      .from('customers')
+      .select('*')
+      .eq('store_id', storeId)
+      .order('name', { ascending: true })
+      .order('id')
+      .range(from, to)
+  )
 }
 
 const createCustomerSchema = z.object({
@@ -174,15 +176,17 @@ export async function getAllCustomers() {
 
   if (!stores?.length) return []
 
-  const { data, error } = await supabase
-    .from('customers')
-    .select('*')
-    .in('store_id', stores.map(s => s.id))
-    .order('name', { ascending: true })
+  const customers = await fetchAll((from, to) =>
+    supabase
+      .from('customers')
+      .select('*')
+      .in('store_id', stores.map(s => s.id))
+      .order('name', { ascending: true })
+      .order('id')
+      .range(from, to)
+  )
 
-  assertNoError(error)
-
-  return data.map(c => ({
+  return customers.map(c => ({
     ...c,
     storeName: stores.find(s => s.id === c.store_id)?.name ?? '',
   }))
