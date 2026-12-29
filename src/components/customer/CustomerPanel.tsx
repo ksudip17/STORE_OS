@@ -14,6 +14,8 @@ import DownloadPDFButton from './CustomerPDF'
 import { Pencil } from 'lucide-react'
 import EditCustomerDialog from './EditCustomerDialog'
 import DeleteCustomerDialog from './DeleteCustomerDialog'
+import ReverseTransactionDialog from './ReverseTransactionDialog'
+import { reversedIds } from '@/lib/ledger'
 
 
 
@@ -37,6 +39,7 @@ export default function CustomerPanel({
 
   const isDue     = customer.balance < 0
   const isAdvance = customer.balance > 0
+  const reversed  = reversedIds(transactions)
 
   async function handleFullPay() {
     setPaying(true)
@@ -171,7 +174,7 @@ export default function CustomerPanel({
                   )} />
 
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-slate-700 truncate">
+                    <p className={cn('text-sm text-slate-700 truncate', reversed.has(tx.id) && 'line-through text-slate-400')}>
                       {tx.description || tx.product || tx.type}
                     </p>
                     {tx.product && tx.quantity && tx.rate && (
@@ -182,10 +185,16 @@ export default function CustomerPanel({
                     <p className="text-xs text-slate-400 mt-0.5">
                       {format(new Date(tx.date), 'dd MMM yyyy')}
                     </p>
+                    {reversed.has(tx.id) ? (
+                      <p className="text-xs font-medium text-slate-500">Reversed</p>
+                    ) : !tx.reversal_of && (
+                      <ReverseTransactionDialog transaction={tx} />
+                    )}
                   </div>
 
                   <p className={cn(
                     'text-sm font-semibold shrink-0',
+                    reversed.has(tx.id) && 'line-through opacity-50',
                     tx.type === 'sale' ? 'text-red-500' : 'text-green-500'
                   )}>
                     {tx.type === 'sale' ? '+' : '-'}

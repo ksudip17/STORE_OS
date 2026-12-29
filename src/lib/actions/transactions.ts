@@ -185,3 +185,40 @@ export async function addFullPayment(customerId: string) {
   revalidatePath('/dashboard')
   revalidatePath('/transactions')
 }
+
+// Corrects a wrong entry by adding the opposite one. History is never edited.
+export async function reverseTransaction(transactionId: string) {
+  if (!z.string().uuid().safeParse(transactionId).success) {
+    throw new Error('Invalid transaction')
+  }
+
+  const db = await createClient()
+  const { data: original, error: readError } = await db
+    .from('transactions')
+    .select('*')
+    .eq('id', transactionId)
+    .maybeSingle()
+
+  assertNoError(readError)
+  if (!original) throw new Error('Transaction not found')
+
+  const { supabase, storeId } = await requireCustomerOwnership(original.customer_id)
+  if (original.reversal_of) throw new Error('A reversal cannot be reversed')
+
+  const label = original.description || original.product || original.type
+  const { error } = await supabase
+    .from('transactions')
+    .insert({
+      customer_id: original.customer_id,
+      type: original.type === 'sale' ? 'payment' : 'sale',
+      amount: original.amount,
+      description: `Reversal: ${label}`.slice(0, 300),
+      reversal_of: original.id,
+    })
+
+  if (error) throw new Error(error.message)
+  revalidatePath(`/store/${storeId}`)
+  revalidatePath('/customers')
+  revalidatePath('/dashboard')
+  revalidatePath('/transactions')
+}

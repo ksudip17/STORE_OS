@@ -42,7 +42,14 @@ create table public.transactions (
   quantity    numeric(12,2) check (quantity >= 0),
   rate        numeric(12,2) check (rate >= 0),
   date        timestamptz not null default now(),
-  is_opening  boolean not null default false
+  is_opening  boolean not null default false,
+  -- set on the entry that cancels an earlier one
+  reversal_of uuid,
+  constraint transactions_reversal_of_key unique (reversal_of),
+  constraint transactions_id_customer_key unique (id, customer_id),
+  constraint transactions_reversal_of_fkey
+    foreign key (reversal_of, customer_id)
+    references public.transactions (id, customer_id) on delete cascade
 );
 
 create index on public.stores (user_id);
