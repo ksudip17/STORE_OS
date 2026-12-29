@@ -57,6 +57,7 @@ export default function CustomerPanel({
     <DeleteCustomerDialog customer={customer} storeId={storeId} onDeleted={onClose} />
     <button
       onClick={onClose}
+      aria-label="Close customer details"
       className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
     >
       <X className="w-4 h-4 text-slate-400" />

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 import { formatCurrency, cn } from '@/lib/utils'
 import CustomerRow from '@/components/customer/CustomerRow'
 import CustomerPanel from '@/components/customer/CustomerPanel'
@@ -26,16 +27,18 @@ interface Props {
   store: Store
   customers: Customer[]
   transactionsByCustomer: Record<string, Transaction[]>
+  initialCustomerId?: string
 }
 
 export default function StoreDetailClient({
   store,
   customers,
   transactionsByCustomer,
+  initialCustomerId,
 }: Props) {
   const [search, setSearch]     = useState('')
   const [filter, setFilter]     = useState<BalanceFilter>('all')
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initialCustomerId ?? null)
 
   useRealtimeStore(store.id)
 
@@ -89,6 +92,7 @@ export default function StoreDetailClient({
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <Link
             href="/dashboard"
+            aria-label="Back to dashboard"
             className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
           >
             <ArrowLeft className="w-4 h-4 text-slate-500 dark:text-slate-400" />
@@ -163,10 +167,22 @@ export default function StoreDetailClient({
                     ? 'No customers match your filter'
                     : 'No customers yet'}
                 </p>
-                {!search && filter === 'all' && (
-                  <p className="text-slate-400 text-xs mt-1">
-                    Add your first customer to get started
-                  </p>
+                {search || filter !== 'all' ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-3"
+                    onClick={() => { setSearch(''); setFilter('all') }}
+                  >
+                    Clear filters
+                  </Button>
+                ) : (
+                  <>
+                    <p className="text-slate-400 text-xs mt-1 mb-3">
+                      Add your first customer to get started
+                    </p>
+                    <AddCustomerDialog storeId={store.id} />
+                  </>
                 )}
               </div>
             ) : (

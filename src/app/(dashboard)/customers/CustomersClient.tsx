@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
+import AddStoreDialog from '@/components/store/AddStoreDialog'
+import { Button } from '@/components/ui/button'
 import { formatCurrency, getInitials, cn } from '@/lib/utils'
 import {
   Search,
@@ -53,6 +55,14 @@ export default function CustomersClient({ customers, stores }: Props) {
     if (balFilter === 'clear')   list = list.filter(c => c.balance === 0)
     return list
   }, [customers, search, balFilter, storeFilter])
+
+  const isFiltered = !!search || balFilter !== 'all' || storeFilter !== 'all'
+
+  function clearFilters() {
+    setSearch('')
+    setBalFilter('all')
+    setStoreFilter('all')
+  }
 
   const balTabs: { key: BalanceFilter; label: string }[] = [
     { key: 'all',     label: `All (${customers.length})` },
@@ -153,11 +163,24 @@ export default function CustomersClient({ customers, stores }: Props) {
           <div className="flex flex-col items-center justify-center py-24">
             <Users className="w-10 h-10 text-slate-300 dark:text-slate-600 mb-3" />
             <p className="text-slate-500 dark:text-slate-400 font-medium">No customers found</p>
-            <p className="text-slate-400 text-sm mt-1">
-              {search || balFilter !== 'all' || storeFilter !== 'all'
+            <p className="text-slate-400 text-sm mt-1 mb-4">
+              {isFiltered
                 ? 'Try changing your filters'
-                : 'Add customers from the store page'}
+                : stores.length === 0
+                  ? 'Create a store first, then add customers to it'
+                  : 'Open a store to add your first customer'}
             </p>
+            {isFiltered ? (
+              <Button size="sm" variant="outline" onClick={clearFilters}>Clear filters</Button>
+            ) : stores.length === 0 ? (
+              <AddStoreDialog />
+            ) : (
+              <Button size="sm" asChild>
+                <Link href={stores.length === 1 ? `/store/${stores[0].id}` : '/dashboard'}>
+                  {stores.length === 1 ? `Open ${stores[0].name}` : 'Choose a store'}
+                </Link>
+              </Button>
+            )}
           </div>
         ) : (
           <>
@@ -178,7 +201,7 @@ export default function CustomersClient({ customers, stores }: Props) {
               return (
                 <div key={customer.id}>
                   {/* Mobile card layout */}
-                  <div className="sm:hidden flex items-center gap-3 px-4 py-3 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                  <Link href={`/store/${customer.store_id}?customer=${customer.id}`} className="sm:hidden flex items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                     <div className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
                       <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
                         {getInitials(customer.name)}
@@ -213,13 +236,11 @@ export default function CustomersClient({ customers, stores }: Props) {
                         {isDue ? 'Due' : isAdvance ? 'Advance' : 'Clear'}
                       </span>
                     </div>
-                    <Link href={`/store/${customer.store_id}`} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0">
-                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-                    </Link>
-                  </div>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  </Link>
 
                   {/* Desktop table row */}
-                  <div className="hidden sm:grid sm:grid-cols-12 px-6 py-3.5 border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors items-center">
+                  <Link href={`/store/${customer.store_id}?customer=${customer.id}`} className="hidden sm:grid sm:grid-cols-12 px-6 py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors items-center">
                     <div className="col-span-4 flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
                         <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
@@ -265,11 +286,9 @@ export default function CustomersClient({ customers, stores }: Props) {
                       </span>
                     </div>
                     <div className="col-span-1 flex justify-end">
-                      <Link href={`/store/${customer.store_id}`} className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-                        <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
-                      </Link>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
                     </div>
-                  </div>
+                  </Link>
                 </div>
               )
             })}
