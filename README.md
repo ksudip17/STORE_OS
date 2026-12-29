@@ -4,7 +4,7 @@ Multi-tenant customer credit (udharo) tracking for small shops, built with Next.
 
 StoreOS replaces the paper **khata** used by shop owners in Nepal. An owner manages one or more stores, records each customer's sales and payments, and always knows who owes money and who has paid ahead. Balances are updated by the database, wrong entries are corrected without erasing history, and an AI assistant answers questions about the business in plain language.
 
-[Live demo](https://store-os.vercel.app)
+[Live demo](https://storeosnp.vercel.app)
 
 ## Screenshots
 
