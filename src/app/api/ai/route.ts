@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { assertNoError } from '@/lib/supabase/errors'
 import { fetchAll } from '@/lib/supabase/fetch-all'
 import { nepalMonthStart } from '@/lib/nepal-time'
+import { countedEntries } from '@/lib/ledger'
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
@@ -20,7 +21,7 @@ async function getMonthTotals(
   const transactions = await fetchAll((from, to) =>
     supabase
       .from('transactions')
-      .select('type, amount, customers!inner(store_id)')
+      .select('id, type, amount, reversal_of, customers!inner(store_id)')
       .in('customers.store_id', storeIds)
       .gte('date', since)
       .eq('is_opening', false)
@@ -28,7 +29,7 @@ async function getMonthTotals(
       .range(from, to)
   )
 
-  for (const tx of transactions) totals[tx.type as 'sale' | 'payment'] += tx.amount
+  for (const tx of countedEntries(transactions)) totals[tx.type as 'sale' | 'payment'] += tx.amount
   return totals
 }
 
@@ -177,7 +178,7 @@ export async function POST(req: NextRequest) {
 
     const monthTotals = await getMonthTotals(supabase, storeIds)
 
-    const recentTransactions = (transactions ?? [])
+    const recentTransactions = countedEntries(transactions ?? [])
       .slice(0, 20)
       .map(tx => ({
         customer: customers?.find(c => c.id === tx.customer_id)?.name,

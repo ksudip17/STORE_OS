@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { assertNoError } from '@/lib/supabase/errors'
 import { fetchAll } from '@/lib/supabase/fetch-all'
 import { nepalMonthStart } from '@/lib/nepal-time'
+import { countedEntries } from '@/lib/ledger'
 
 export async function getAllTransactions() {
   const supabase = await createClient()
@@ -95,6 +96,8 @@ export async function getAnalyticsData() {
       .range(from, to)
   )
 
+  const counted = countedEntries(transactions)
+
   // Build last 6 months data
   const months: {
     month: string
@@ -112,7 +115,7 @@ export async function getAnalyticsData() {
       timeZone: 'Asia/Kathmandu',
     })
 
-    const monthTx = transactions.filter(tx => {
+    const monthTx = counted.filter(tx => {
       const d = new Date(tx.date)
       return d >= start && d < end
     })
@@ -149,12 +152,12 @@ export async function getAnalyticsData() {
       { name: 'Advance', value: advanceCount,  color: '#22c55e' },
       { name: 'Clear',   value: clearCount,    color: '#94a3b8' },
     ],
-    totalTransactions: transactions?.length ?? 0,
-    totalSales: transactions
-      ?.filter(t => t.type === 'sale')
-      .reduce((s, t) => s + t.amount, 0) ?? 0,
-    totalCollected: transactions
-      ?.filter(t => t.type === 'payment')
-      .reduce((s, t) => s + t.amount, 0) ?? 0,
+    totalTransactions: counted.length,
+    totalSales: counted
+      .filter(t => t.type === 'sale')
+      .reduce((s, t) => s + t.amount, 0),
+    totalCollected: counted
+      .filter(t => t.type === 'payment')
+      .reduce((s, t) => s + t.amount, 0),
   }
 }

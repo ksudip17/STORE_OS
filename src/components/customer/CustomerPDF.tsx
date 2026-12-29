@@ -261,6 +261,7 @@ function KhataDocument({ customer, transactions, store }: Props) {
               </Text>
               <Text style={styles.colProduct}>
                 {tx.product || tx.description || '—'}
+                {transactions.some(t => t.reversal_of === tx.id) ? ' (reversed)' : ''}
               </Text>
               <Text style={styles.colQty}>
                 {tx.quantity ?? '—'}

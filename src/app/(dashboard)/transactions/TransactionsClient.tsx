@@ -8,6 +8,7 @@ import {
   TopDueChart,
   DistributionPieChart,
 } from '@/components/shared/AnalyticsCharts'
+import { countedEntries, reversedIds } from '@/lib/ledger'
 import {
   Search,
   ArrowUpDown,
@@ -37,6 +38,7 @@ interface Transaction {
   rate: number | null
   date: string
   is_opening: boolean
+  reversal_of: string | null
 }
 
 interface Analytics {
@@ -60,12 +62,15 @@ export default function TransactionsClient({ transactions, analytics }: Props) {
   const [sortField, setSortField] = useState<SortField>('date')
   const [sortDir, setSortDir]     = useState<SortDir>('desc')
 
-  const totalSales = transactions
-    .filter(t => t.type === 'sale' && !t.is_opening)
+  const counted  = countedEntries(transactions)
+  const reversed = reversedIds(transactions)
+
+  const totalSales = counted
+    .filter(t => t.type === 'sale')
     .reduce((s, t) => s + t.amount, 0)
 
-  const totalPayments = transactions
-    .filter(t => t.type === 'payment' && !t.is_opening)
+  const totalPayments = counted
+    .filter(t => t.type === 'payment')
     .reduce((s, t) => s + t.amount, 0)
 
   const filtered = useMemo(() => {
@@ -285,7 +290,7 @@ export default function TransactionsClient({ transactions, analytics }: Props) {
                           {tx.customerName}
                         </p>
                         <p className="text-xs text-slate-400">
-                          {tx.product || tx.description || tx.type} · {format(new Date(tx.date), 'dd MMM')}
+                          {reversed.has(tx.id) && 'Reversed · '}{tx.product || tx.description || tx.type} · {format(new Date(tx.date), 'dd MMM')}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
@@ -329,6 +334,7 @@ export default function TransactionsClient({ transactions, analytics }: Props) {
                         {tx.storeName}
                       </div>
                       <div className="col-span-2 text-sm text-slate-500 truncate">
+                        {reversed.has(tx.id) && <span className="font-medium">Reversed · </span>}
                         {tx.product || tx.description || '—'}
                         {tx.quantity && tx.rate && (
                           <p className="text-xs text-slate-400">

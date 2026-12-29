@@ -39,6 +39,7 @@ export interface Transaction {
   rate: number | null
   date: string
   is_opening: boolean
+  reversal_of: string | null
 }
 
 // Extended types with joined data
