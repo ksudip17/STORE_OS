@@ -141,11 +141,9 @@ sequenceDiagram
 ### How balances stay correct
 
 1. The app never calculates a new balance. A database trigger applies each transaction: a sale subtracts, a payment adds.
-2. Transactions have no update or delete permission.
+2. Transactions have no update or delete permission, and users have no permission to write the `balance` column.
 3. A mistake is corrected by a reversal, an opposite entry that points to the original. The database allows one reversal per entry.
 4. Opening balances and reversed pairs stay in the history but are left out of sales and payment totals.
-
-Note: a signed-in owner can still change the `balance` column of their own customers by calling the Supabase API directly. Other users cannot.
 
 ## Security
 
@@ -185,6 +183,9 @@ npm install
 |---|---|
 | `20261229000000_opening_balance.sql` | Opening balance entries |
 | `20261230000000_transaction_reversal.sql` | Reversals (run once) |
+| `20261231000000_protect_balance.sql` | Balances writable only through transactions |
+
+Do not re-run an older migration after a newer one.
 
 ### 2. Google sign-in
 

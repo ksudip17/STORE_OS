@@ -58,8 +58,10 @@ create index on public.transactions (customer_id, date desc);
 
 -- Balance: a sale subtracts, a payment adds ----------------------------------
 
+-- Runs with its owner's permission because users cannot write balances themselves.
+-- It only fires for transactions that already passed row level security.
 create function public.update_customer_balance() returns trigger
-language plpgsql set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 begin
   update public.customers
   set balance = balance + case when new.type = 'payment' then new.amount else -new.amount end
@@ -86,8 +88,8 @@ language plpgsql security invoker set search_path = '' as $$
 declare
   v_customer_id uuid;
 begin
-  insert into public.customers (store_id, name, phone, address, balance)
-  values (p_store_id, p_name, p_phone, p_address, 0)
+  insert into public.customers (store_id, name, phone, address)
+  values (p_store_id, p_name, p_phone, p_address)
   returning id into v_customer_id;
 
   -- The balance trigger applies the amount. Negative = due, positive = advance.
@@ -176,7 +178,11 @@ create policy transactions_insert on public.transactions for insert to authentic
 revoke all on public.profiles, public.stores, public.customers, public.transactions
   from anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
-grant select, insert, update, delete on public.stores, public.customers to authenticated;
+grant select, insert, update, delete on public.stores to authenticated;
+-- customers: the balance column is written only by the balance trigger
+grant select, delete on public.customers to authenticated;
+grant insert (store_id, name, phone, address) on public.customers to authenticated;
+grant update (name, phone, address) on public.customers to authenticated;
 grant select, insert on public.transactions to authenticated;
 
 -- Realtime -------------------------------------------------------------------
